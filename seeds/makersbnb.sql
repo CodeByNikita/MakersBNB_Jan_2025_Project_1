@@ -19,6 +19,7 @@ CREATE TABLE properties (
     price_per_night float,
     description text,
     location text,
+    image_url text,
     user_id INT,
     constraint fk_user
         foreign key(user_id)
@@ -55,3 +56,27 @@ CREATE TABLE bookings (
             references users(id)
                 on delete cascade
 );
+
+
+INSERT INTO users (username, email, phone_number, password) VALUES
+('user_one', 'user_one@sample.com', '11111111111', 'password111'),
+('user_two', 'user_two@sample.com', '22222222222', 'password222'),
+('user_three', 'user_three@sample.com', '33333333333', 'password333');
+
+
+INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES
+('Cool Place1', 100.00, 'Fantastic place', 'Nottingham', 'https://www.placecats.com/bella/300/200', 1),
+('Cool Place2', 200.00, 'Really Fantastic place', 'London', 'https://www.placecats.com/neo_banana/300/200', 2),
+('Cool Place3', 300.00, 'Really really Fantastic place', 'Manchester', 'https://placecats.com/millie/300/200', 3);
+
+
+INSERT INTO availabilities (start_date, end_date, property_id) VALUES
+('2025-04-01', '2025-04-10', 1),
+('2025-05-01', '2025-05-10', 2),
+('2025-06-01', '2025-06-10', 3);
+
+
+INSERT INTO bookings (start_date, end_date, status, property_id, user_id) VALUES
+('2025-04-02', '2025-04-09', 'confirmed', 1, 3),
+('2025-05-05', '2025-05-09', 'pending', 2, 1),
+('2025-06-02', '2025-06-09', 'declined', 3, 2);
