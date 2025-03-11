@@ -1,41 +1,39 @@
 # MakersBnB Python Project Seed
 
-This repo contains the seed codebase for the MakersBnB project in Python (using 
-Flask and Pytest).
+## Charter:
 
-Someone in your team should fork this seed repo to their GitHub account.
-Everyone in the team should then clone this fork to their local machine to work on it.
+We are team *Ctrl+Alt+Elite*
 
-> NOTE: If you encounter a `ModuleNotFound` error, deactivate and then reactivate your virtual env. If that doesn't help, please reach out to your coach.
+- [Afriyie](https://github.com/AfriyiePepra)
+- [Alec](https://github.com/AMcGill3)
+- [Jake](https://github.com/jclwilson)
+- [Nikita](https://github.com/CodeByNikita)
+- [Patsy](https://github.com/PJ31SPR)
 
-## Setup
+## We plan to meet:
 
-```shell
-# Set up the virtual environment
-; python -m venv makersbnb-venv
+- At 9:30am for morning standup
+- At 1pm for afternoon standup
+- At 4:45pm for a retro at the end of the day
 
-# Activate the virtual environment
-; source makersbnb-venv/bin/activate 
+## We value:
 
-# Install dependencies
-(makersbnb-venv); pip install -r requirements.txt
+- Honesty
+- Compassion
+- Learning
+- Communication
+- Teamwork
 
-# Install the virtual browser we will use for testing
-(makersbnb-venv); playwright install
-# If you have problems with the above, contact your coach
+## We will have a nominated leader/spokesperson who will rotate twice daily:
 
-# Create a test and development database
-(makersbnb-venv); createdb YOUR_PROJECT_NAME
-(makersbnb-venv); createdb YOUR_PROJECT_NAME_TEST
+- Tue PM: Patsy
+- Wed AM: Afriyie
+- Wed PM: Alec
+- Thurs AM: Jake
+- Thurs PM: Nikita
 
-# Open lib/database_connection.py and change the database names
-(makersbnb-venv); open lib/database_connection.py
+## Feedback cycle:
 
-# Run the tests (with extra logging)
-(makersbnb-venv); pytest -sv
+We will provide group feedback after our stand-ups, and we will share our screens to discuss code in detail.
 
-# Run the app
-(makersbnb-venv); python app.py
-
-# Now visit http://localhost:5001/index in your browser
-```
+When we are upset we will raise it immediately in the Slack channel, separating the facts and the story as far as we are able, and giving actionable, specific and kind feedback as appropriate.
