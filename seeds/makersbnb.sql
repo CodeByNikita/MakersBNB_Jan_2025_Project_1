@@ -19,6 +19,7 @@ CREATE TABLE properties (
     price_per_night float,
     description text,
     location text,
+    image_url text,
     user_id INT,
     constraint fk_user
         foreign key(user_id)
@@ -63,10 +64,10 @@ INSERT INTO users (username, email, phone_number, password) VALUES
 ('user_three', 'user_three@sample.com', '33333333333', 'password333');
 
 
-INSERT INTO properties (name, price_per_night, description, location, user_id) VALUES
-('Cool Place1', 100.00, 'Fantastic place', 'Nottingham', 1),
-('Cool Place2', 200.00, 'Really Fantastic place', 'London', 2),
-('Cool Place3', 300.00, 'Really really Fantastic place', 'Manchester', 3);
+INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES
+('Cool Place1', 100.00, 'Fantastic place', 'Nottingham', 'https://www.placecats.com/bella/300/200', 1),
+('Cool Place2', 200.00, 'Really Fantastic place', 'London', 'https://www.placecats.com/neo_banana/300/200', 2),
+('Cool Place3', 300.00, 'Really really Fantastic place', 'Manchester', 'https://placecats.com/millie/300/200', 3);
 
 
 INSERT INTO availabilities (start_date, end_date, property_id) VALUES
