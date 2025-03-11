@@ -8,6 +8,7 @@ def tests_availability_constructs():
     start_date = datetime.date(2025, 3, 1)
     end_date = datetime.date(2025, 3, 15)
     property_id = 1
+    status = 
     
     availability = Availability(start_date, end_date, property_id)
     

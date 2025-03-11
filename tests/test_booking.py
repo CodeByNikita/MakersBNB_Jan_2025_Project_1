@@ -14,6 +14,7 @@ def test_booking_constructs():
     assert booking.property_id == property_id
     assert booking.start_date == start_date
     assert booking.end_date == end_date
+    assert booking.status == 'pending'
 
 """
 We can format bookings to strings nicely
