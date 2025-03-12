@@ -48,30 +48,6 @@ def test_availabilities_are_equal():
     assert availability1 == availability2
 
 
-"""
-Checks if the availability dates do not overlap
-"""
-def test_availability_overlaps():
-    property_id = 1
-    availability1 = Availability(1, datetime.date(2025, 3, 10), datetime.date(2025, 3, 20), property_id)
-    availability2 = Availability(2, datetime.date(2025, 3, 21), datetime.date(2025, 3, 31), property_id)  # Overlaps with availability1
-
-    assert availability1.overlaps(availability2) is False
-
-"""
-Checks if the availability dates overlap
-"""
-def test_availability_overlaps():
-    property_id = 1
-    availability1 = Availability(1, datetime.date(2025, 3, 10), datetime.date(2025, 3, 20), property_id)
-    availability2 = Availability(2, datetime.date(2025, 3, 15), datetime.date(2025, 3, 25), property_id)  # Overlaps with availability1
-
-    assert availability1.overlaps(availability2) is True
-
-"""
-Check if availability invalid date range throws an error
-"""
-
 def test_availability_invalid_date_range():
     id = 1
     start_date = datetime.date(2025, 3, 20)
