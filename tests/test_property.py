@@ -15,11 +15,11 @@ def test_property_constructs():
     assert property.user_id == 1
 
 """
-We can format artists to strings nicely
+We can format properties to strings nicely
 """
 def test_property_format_nicely():
-    property = Property(1, "Test name", 150.00, "Test description", "Test location", "https://www.paulboross.com/wp-content/uploads/2021/05/Ainsley-Harriot-980x980.jpeg1")
-    assert str(property) == "Property(1, Test name, 150, Test description, Test location, https://www.paulboross.com/wp-content/uploads/2021/05/Ainsley-Harriot-980x980.jpeg, 1)"
+    property = Property(1, "Test name", 150.00, "Test description", "Test location", "https://www.paulboross.com/wp-content/uploads/2021/05/Ainsley-Harriot-980x980.jpeg", 1)
+    assert str(property) == "Property(1, Test name, 150.0, Test description, Test location, https://www.paulboross.com/wp-content/uploads/2021/05/Ainsley-Harriot-980x980.jpeg, 1)"
 
 """
 We can compare two identical properties
