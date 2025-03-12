@@ -38,6 +38,30 @@ class PropertyRepository:
             return property
         return None
 
+
+    def find_by_user(self, username) -> object | None:
+        """
+        Find properties listed by a particular user 
+        for the purposes of viewing a user's own listings and eventually others.
+
+        This method should return a list of property objects.
+        """
+        rows = self._connection.execute("""SELECT properties.id AS property_id, 
+                                        properties.name, properties.price_per_night,
+                                        properties.description, properties.location,
+                                        properties.image_url, properties.user_id 
+                                        FROM users
+                                        JOIN properties
+                                        ON properties.user_id = users.id
+                                        WHERE users.username = %s;""", [username])
+        if rows:
+            properties = []
+            for row in rows:
+                property = Property(row["id"], row["name"], row["price_per_night"], row["description"], row["location"], row["image_url"], row["user_id"])
+                properties.append(property)
+            return properties
+        return None
+
     def add(self, property: object) -> object:
         """Adds a single property to the database."""
         self._connection.execute(
