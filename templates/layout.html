@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-gb">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>MakersBnB</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    </head>
+    <body>
+        <header>
+            <h1>MakersBNB</h1>
+            <nav>
+                <a href="/" class="nav-button">Home</a>
+                <a href="/listings" class="nav-button">My Listings</a>
+                <a href="/bookings" class="nav-button">My Bookings</a>
+                <a href="/profile" class="nav-button">My Profile</a>
+                <a href="/login" class="nav-button">Login</a>
+                <a href="/signup" class="nav-button">Sign Up</a>
+            </nav>
+        </header>
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+        <footer>
+            <small>&copy; 2025 MakersBnB</small>
+        </footer>
+    </body>
+</html>

@@ -1,15 +1,16 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>MakersBnB</title>
-
-        <!--
-            Head to https://github.com/makersacademy/web-applications-in-python/blob/main/pills/loading_css_or_static_files.md
-            If you're wondering how the CSS file below is being loaded.
-        -->
-        <link rel="stylesheet" href="/static/style.css" >
-    </head>
-    <body>
-        <p>This is the homepage.</p>
-    </body>
-</html>
+{% extends 'layout.html' %}
+{% block content %}
+    {% if properties | length > 0 %}
+        {% for property in properties %}
+            <div>
+                <img src="{{ property.image_url }}" alt="" />
+                <h1>{{ property.name }}</h1>
+                <p>{{ property.location }}</p>
+                <p>{{ property.description }}</p>
+                <a title="Property page" href="">Book now</a>
+            </div>
+        {% endfor %}
+    {% else %}
+    <p>No properties available</p>
+    {% endif %}
+{% endblock %}
