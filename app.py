@@ -71,19 +71,19 @@ def show_my_listings(id):
     ...
     return render_template("listings/my_listings.html")
 
-@app.route("/mylistings/add", methods=["GET"])
+@app.route("/mylistings/<int: user_id>/add", methods=["GET"])
 def show_new_listing_page(id):
     connection = get_flask_database_connection(app)
     return render_template("listings/add_listing.html")
 
-@app.route("/mylistings/add", methods=["POST"])
+@app.route("/mylistings/<int: user_id>/add", methods=["POST"])
 def submit_new_listing(id):
     connection = get_flask_database_connection(app)
     ...
     return redirect("listings/my_listings.html")
 
 # user id followed by listing id
-@app.route("/mylistings/<int:id>/<int:id>", methods=["GET"])
+@app.route("/mylistings/<int:user_id>/<int:property_id>", methods=["GET"])
 def show_one_of_my_listings(id):
     connection = get_flask_database_connection(app)
     ...
