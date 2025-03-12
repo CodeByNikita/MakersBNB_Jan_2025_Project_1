@@ -66,21 +66,21 @@ def edit_profile_page(id):
     return redirect("user_details/profile.html")
 
 @app.route("/mylistings", methods=["GET"])
-def show_my_listings(id):
+def show_my_listings():
     connection = get_flask_database_connection(app)
     ...
     return render_template("listings/my_listings.html")
 
 @app.route("/mylistings/add", methods=["GET"])
-def show_new_listing_page(id):
+def show_new_listing_page():
     connection = get_flask_database_connection(app)
     return render_template("listings/add_listing.html")
 
 @app.route("/mylistings/add", methods=["POST"])
-def submit_new_listing(id):
+def submit_new_listing():
     connection = get_flask_database_connection(app)
-    ...
-    return redirect("listings/my_listings.html")
+    return redirect("/mylistings")
+
 
 # user id followed by listing id
 @app.route("/mylistings/<int:property_id>", methods=["GET"])
