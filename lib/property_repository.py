@@ -1,0 +1,77 @@
+"""File for PropertyRepository class."""
+
+import re
+
+from lib.property import Property
+
+
+class PropertyRepository:
+    def __init__(self, connection) -> None:
+        """Initialises PropertyRepository class."""
+        self._connection = connection
+
+    def get(self) -> list[Property] | None:
+        """
+        Get all properties from the database.
+
+        This method returns a list of property objects
+        """
+        rows = self._connection.execute("SELECT * FROM properties;")
+        if rows:
+            properties = []
+            for row in rows:
+                property = Property(row["id"], row["name"], row["price_per_night"], row["description"], row["location"], row["image_url"], row["user_id"])
+                properties.append(property)
+            return properties
+        return None
+
+    def find(self, id: int) -> object | None:
+        """
+        Find a property for a given ID.
+
+        This method should return a Property object
+        """
+        rows = self._connection.execute("SELECT * FROM properties WHERE id = %s;", [id])
+        if rows:
+            row = rows[0]
+            property = Property(row["id"], row["name"], row["price_per_night"], row["description"], row["location"], row["image_url"], row["user_id"])
+            return property
+        return None
+
+    def add(self, property: object) -> object:
+        """Adds a single property to the database."""
+        self._connection.execute(
+                "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;", [property.name, property.price_per_night, property.description, property.location, property.image_url, property.user_id])
+        return property
+
+    def validate_name(self, property) -> bool:
+        """
+        Checks that the property name is valid.
+        
+        Valid names should only contain Alphanumeric characters and dashes
+        """
+        NAME_REGEX = re.compile(r"^[\w\-\ ]+$")
+        name = property.name.strip()
+        if NAME_REGEX.fullmatch(name):
+            return True
+        return False
+
+    def validate_image_url(self, property) -> bool:
+        """
+        Check that image urls are formatted correctly.
+
+        Only valid URLs should be added to the database.
+        """
+        URL_REGEX = re.compile(r"/(https?:\/\/.*\.(?:png|jpg|avif|webp|jpeg))/i")
+        image_url = property.image_url
+        if URL_REGEX.fullmatch(image_url):
+            return True
+        return False
+
+    def validate_price(self, property) -> bool:
+        """Validate that the price is a float above 0."""
+        price = property.price_per_night
+        if isinstance(price, (int, float)) and price > 0:
+            return True
+        return False
+
