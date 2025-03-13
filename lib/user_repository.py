@@ -127,7 +127,7 @@ class UserRepository:
 
         Returns true if user exists and both inputs are correct
         """
-        rows = self._connection.execute("""SELECT * FROM users WHERE users.username = %s AND 
+        rows = self._connection.execute("""SELECT id FROM users WHERE users.username = %s AND 
                                         users.password = %s;""", [username, password])
         if rows:
             return True
