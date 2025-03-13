@@ -75,7 +75,7 @@ def test_find_availability_by_availability_id(db_connection):
 """
 Finds availability by property_ID
 """
-def test_find_one_availability_with_property_id(db_connection) -> None:
+def test_get_one_availability_with_property_id(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = AvailabilityRepository(db_connection)
     results = repository.find_by_property_id(3)
@@ -84,7 +84,7 @@ def test_find_one_availability_with_property_id(db_connection) -> None:
 """
 Finds multiple availability by property_ID with added availabilities
 """
-def test_find_multiple_availabilities_with_property_id(db_connection) -> None:
+def test_get_multiple_availabilities_with_property_id(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = AvailabilityRepository(db_connection)
     new_availability_1 = Availability(None, datetime.date(2025, 3, 1), datetime.date(2025, 3, 10),1)

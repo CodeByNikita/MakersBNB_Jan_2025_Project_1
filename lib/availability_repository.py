@@ -10,20 +10,20 @@ class AvailabilityRepository:
         """Initialises AvailabilityRepository class."""
         self._connection = connection
 
-    def get(self) -> list[Availability] | None:
+    def get(self) -> list[Availability]:
         """
         Get all availabilities from the database.
 
         This method returns a list of availability objects
         """
         rows = self._connection.execute("SELECT * FROM availabilities;")
-        if rows:
-            availabilities = []
-            for row in rows:
-                availability = Availability(row["id"], row["start_date"], row["end_date"], row["property_id"])
-                availabilities.append(availability)
-            return availabilities
-        return None
+        
+        availabilities = []
+        for row in rows:
+            availability = Availability(row["id"], row["start_date"], row["end_date"], row["property_id"])
+            availabilities.append(availability)
+        return availabilities
+        
 
     def add(self, availability: object) -> object:
         """Adds a single availability to the database."""
@@ -45,7 +45,7 @@ class AvailabilityRepository:
             return availability
         return None
 
-    def find_by_property_id(self, property_id: int) -> list:
+    def get_by_property_id(self, property_id: int) -> list:
 
     # Find all availabilities for a given property ID.
 
