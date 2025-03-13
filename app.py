@@ -18,6 +18,15 @@ app = Flask(__name__)
 # profile details (/profile)
 # edit profile details (/profile/edit)
 
+'''
+Handles 404 errors
+'''
+@app.errorhandler(404)
+def page_not_found(error):
+    """Return 404 page on 404 error."""
+    return render_template("/errors/404.html"), 404
+
+
 # GET /index
 # Returns the homepage
 # Try it:
