@@ -1,7 +1,5 @@
 from playwright.sync_api import expect
 
-
-
 def test_get_index(page, test_web_address) -> None:
     """
     We can render the index page
@@ -9,7 +7,6 @@ def test_get_index(page, test_web_address) -> None:
     page.goto(f"http://{test_web_address}/")
     p_tag = page.locator("p")
     expect(p_tag).to_have_text("No properties available")
-
 
 
 def test_get_add_listing_page(page, test_web_address) -> None:
@@ -36,6 +33,14 @@ def test_submit_add_listing_page(page, test_web_address) -> None:
     page.get_by_role("button", name="Add property").click()
     expect(page).to_have_url(f"http://{test_web_address}/mylistings")
 
+    
+def test_get_error(page, test_web_address):
+    """
+    Test that we get a 404 error on nonexistant pages
+    """
+    page.goto(f"http://{test_web_address}/asdfasdafdasfafs")
+    expect(page.get_by_role("heading", name="Error 404 - File not found")).to_be_visible()
+
 def test_get_sign_up_page(page, test_web_address) -> None:
     """
     We can render the /signup page
@@ -54,3 +59,4 @@ def test_submit_sign_up_page(page, test_web_address) -> None:
     page.get_by_placeholder("07123456789").fill("07123456789")
     page.get_by_role("button").click()
     expect(page).to_have_url(f"http://{test_web_address}/")
+
