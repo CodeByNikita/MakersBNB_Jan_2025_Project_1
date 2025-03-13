@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div>
+    <img src="{{ listing.image_url }}" alt="" />
+    <h1>{{ listing.name }}</h1>
+    <p>{{ listing.location }}</p>
+    <p>{{ listing.description }}</p>
+    {% for slot in availability %}
+        <p>Available between {{ slot.start_date }} - {{ slot.end-date }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

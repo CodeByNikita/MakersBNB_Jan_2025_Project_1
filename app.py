@@ -3,6 +3,7 @@ import os
 from flask import Flask, redirect, render_template
 
 from lib.database_connection import get_flask_database_connection
+from lib.property_repository import PropertyRepository
 
 # Create a new Flask app
 app = Flask(__name__)
@@ -70,6 +71,17 @@ def show_edit_profile_page(id):
 def edit_profile_page(id):
     connection = get_flask_database_connection(app)
     return redirect("user_details/profile.html")
+
+
+@app.route("/listing/<int:listing_id>")
+def get_single_listing(listing_id: int) -> str:
+    connection = get_flask_database_connection(app)
+    listing_repository = PropertyRepository(connection)
+    listing = listing_repository.find(listing_id)
+    if listing:
+        return render_template("listings/single_listing.html", listing=listing)
+    return render_template("/error/404.html"), 404
+
 
 @app.route("/mylistings", methods=["GET"])
 def show_my_listings():
