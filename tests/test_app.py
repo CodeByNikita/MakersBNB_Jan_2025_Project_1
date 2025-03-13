@@ -1,17 +1,15 @@
 from playwright.sync_api import expect
 
-# Tests for your routes go here
-
-"""
-We can render the index page
-"""
 
 
-def test_get_index(page, test_web_address):
-    # We load a virtual browser and navigate to the /index page
+def test_get_index(page, test_web_address) -> None:
+    """
+    We can render the index page
+    """
     page.goto(f"http://{test_web_address}/")
     p_tag = page.locator("p")
     expect(p_tag).to_have_text("No properties available")
+
 
 
 def test_get_add_listing_page(page, test_web_address) -> None:
@@ -37,3 +35,22 @@ def test_submit_add_listing_page(page, test_web_address) -> None:
     page.get_by_placeholder("100.00").fill("200")
     page.get_by_role("button", name="Add property").click()
     expect(page).to_have_url(f"http://{test_web_address}/mylistings")
+
+def test_get_sign_up_page(page, test_web_address) -> None:
+    """
+    We can render the /signup page
+    """
+    page.goto(f"http://{test_web_address}/signup")
+    expect(page.get_by_role("heading", name="Sign up")).to_be_visible()
+
+def test_submit_sign_up_page(page, test_web_address) -> None:
+    """
+    We can submit the /signup page
+    """
+    page.goto(f"http://{test_web_address}/signup")
+    page.get_by_placeholder("Username").fill("Example")
+    page.get_by_placeholder("example@example.com").fill("test@example.com")
+    page.get_by_placeholder("password").fill("password123!")
+    page.get_by_placeholder("07123456789").fill("07123456789")
+    page.get_by_role("button").click()
+    expect(page).to_have_url(f"http://{test_web_address}/")

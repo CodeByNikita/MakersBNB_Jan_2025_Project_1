@@ -40,11 +40,42 @@ class UserRepository:
 
     def add(self, user) -> object:
         """Adds a single user to the database."""
+
+        if not self.validate(user):
+            return False
+        
         self._connection.execute(
                 "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s);", [user.username, user.email, user.phone_number, user.password])
         return True
+    
 
-    def validate_password(self, user) -> bool:
+    def update(self, user) -> bool:
+        """Updates an existing user in the database."""
+        # Validate user data before updating
+        if not self.validate(user):
+            return False
+            
+        rows_updated = self._connection.execute(
+            """UPDATE users 
+            SET username = %s, email = %s, phone_number = %s, password = %s
+            WHERE id = %s;""", 
+            [user.username, user.email, user.phone_number, user.password, user.id]
+        )
+        
+        return rows_updated > 0
+    
+
+    def validate(self, user) -> bool:
+        """
+        Validates all user fields.
+        Returns True if all validations pass, False otherwise.
+        """
+        return (self._validate_username(user) and 
+                self._validate_email(user) and 
+                self._validate_phone_number(user) and 
+                self._validate_password(user))
+
+    def _validate_password(self, user) -> bool:
         password = user.password
         min_length = 8
         max_length = 100
@@ -52,7 +83,7 @@ class UserRepository:
             return True
         return False
 
-    def validate_email(self, user) -> bool:
+    def _validate_email(self, user) -> bool:
         EMAIL_REGEX = re.compile(r"[^@]+@[^@]+\.[^@]+")
 
         email= user.email
@@ -61,7 +92,7 @@ class UserRepository:
             return True
         return False
 
-    def validate_phone_number(self, user) -> bool:
+    def _validate_phone_number(self, user) -> bool:
         PHONE_NUMBER_REGEX = re.compile(r"\d{11}")
 
         phone_number= user.phone_number
@@ -70,7 +101,7 @@ class UserRepository:
             return True
         return False
 
-    def validate_username(self, user) -> bool:
+    def _validate_username(self, user) -> bool:
         USERNAME_REGEX = re.compile(r"^[a-zA-Z0-9_]+$")
         username = user.username
         if USERNAME_REGEX.fullmatch(username):

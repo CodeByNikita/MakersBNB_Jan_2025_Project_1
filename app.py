@@ -1,5 +1,7 @@
 import os
-from flask import Flask, request, render_template, redirect
+
+from flask import Flask, redirect, render_template
+
 from lib.database_connection import get_flask_database_connection
 
 # Create a new Flask app
@@ -25,27 +27,24 @@ app = Flask(__name__)
 @app.route("/", methods=["GET"])
 def get_index():
     connection = get_flask_database_connection(app)
-    # connect to repository class, 
+    # connect to repository class,
     return render_template("index.html")
 
 @app.route("/login", methods=["GET"])
 def get_login_page():
     connection = get_flask_database_connection(app)
-    ...
     return render_template("user_details/login.html")
 
 @app.route("/signup", methods=["GET"])
 def get_signup_page():
     connection = get_flask_database_connection(app)
-    ...
     return render_template("user_details/signup.html")
 
 @app.route("/signup", methods=["POST"])
 def signup():
     connection = get_flask_database_connection(app)
     # on successful sign up, user redirected to homepage
-    return redirect("index.html")
-    ...
+    return redirect("/")
 
 @app.route("/profile", methods=["GET"])
 def get_profile_page(id):
@@ -56,19 +55,16 @@ def get_profile_page(id):
 @app.route("/profile/edit", methods=["GET"])
 def show_edit_profile_page(id):
     connection = get_flask_database_connection(app)
-    ...
     return render_template("user_details/edit_profile.html")
 
 @app.route("/profile/edit", methods=["POST"])
 def edit_profile_page(id):
     connection = get_flask_database_connection(app)
-    ...
     return redirect("user_details/profile.html")
 
 @app.route("/mylistings", methods=["GET"])
 def show_my_listings():
     connection = get_flask_database_connection(app)
-    ...
     return render_template("listings/my_listings.html")
 
 @app.route("/mylistings/add", methods=["GET"])
@@ -86,13 +82,11 @@ def submit_new_listing():
 @app.route("/mylistings/<int:property_id>", methods=["GET"])
 def show_one_of_my_listings(id):
     connection = get_flask_database_connection(app)
-    ...
     return render_template("listings/single_listing.html")
 
 @app.route("/mylistings/<int:property_id>/edit", methods=["GET"])
 def edit_one_of_my_listings(id):
     connection = get_flask_database_connection(app)
-    ...
     return render_template("listings/edit_listing.html")
 
 
