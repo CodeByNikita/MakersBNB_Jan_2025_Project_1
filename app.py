@@ -42,7 +42,6 @@ def get_index():
 
 @app.route("/login", methods=["GET"])
 def get_login_page():
-    connection = get_flask_database_connection(app)
     return render_template("user_details/login.html")
 
 @app.route("/signup", methods=["GET"])
