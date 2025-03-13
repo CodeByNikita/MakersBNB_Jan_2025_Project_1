@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Add a listing</h1>
+<form method="post">
+    <label for="name">Property name</label>
+    <input type="text" placeholder="Name" name="name" required>
+    <label for="location">Location</label>
+    <input type="text" placeholder="Location" name="location" required>
+    <label for="description">Description</label>
+    <textarea placeholder="Description" name="description" rows="5" /></textarea>
+    <label for="price">Price per night</label>
+    <input type="number" placeholder="100.00" name="price" min="0" step="any" required>
+    <label for="image">Image</label>
+    <input type="file" name="image" accept="image/jpg, image/jpeg, image/webm, image/avif" />
+    <button type="submit">Add property</button>
+    <button type="reset">Cancel</button>
+</form>
+{% endblock %}
