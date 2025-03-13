@@ -120,3 +120,16 @@ class UserRepository:
         if USERNAME_REGEX.fullmatch(username):
             return True
         return False
+
+    def check_user_exists(self, username, password) -> bool:
+        """
+        Check that a user has input the correct username and password combination when logging in
+
+        Returns true if user exists and both inputs are correct
+        """
+        rows = self._connection.execute("""SELECT * FROM users WHERE users.username = %s AND 
+                                        users.password = %s;""", [username, password])
+        if rows:
+            return True
+        else:
+            return False
