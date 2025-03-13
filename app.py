@@ -21,14 +21,10 @@ app = Flask(__name__)
 # profile details (/profile)
 # edit profile details (/profile/edit)
 
-'''
-Handles 404 errors
-'''
 @app.errorhandler(404)
 def page_not_found(error):
     """Return 404 page on 404 error."""
-    return render_template("/errors/404.html"), 404
-
+    return render_template("errors/404.html"), 404
 
 @app.errorhandler(403)
 def page_not_found(error):
@@ -87,7 +83,7 @@ def get_single_listing(listing_id: int) -> str:
     listing = listing_repository.find(listing_id)
     if listing:
         return render_template("listings/single_listing.html", listing=listing)
-    return render_template("/error/404.html"), 404
+    return render_template("error/404.html"), 404
 
 
 @app.route("/mylistings", methods=["GET"])
