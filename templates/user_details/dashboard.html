@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>Dashboard</h1>
+<h2>User details</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Phone number</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone_number }}</td>
+        </tr>
+    </tbody>
+</table>
+<h2>Listings</h2>
+{% if listings | length > 0 %}
+	<table>
+		<thead>
+			<tr>
+				<th></th>
+				<th>Name</th>
+				<th>Location</th>
+				<th>Description</th>
+				<th>Price per night</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for listing in listings %}
+			<tr>
+				<td>{{ listing.image }}</td>
+				<td>{{ listing.name }}</td>
+				<td>{{ listing.location }}</td>
+				<td>{{ listing.description }}</td>
+				<td>{{ listing.price }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+{% else %}
+	<p>No listings yet! Add some!</p>
+{% endif %}
+{% endblock %}
