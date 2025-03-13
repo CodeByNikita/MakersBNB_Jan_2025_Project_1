@@ -86,4 +86,11 @@ def test_submit_sign_up_page(page, test_web_address) -> None:
     page.get_by_role("button").click()
     expect(page).to_have_url(f"http://{test_web_address}/")
 
-
+def test_get_login_page(page, test_web_address) -> None:
+    """
+    Test that the login page appears when we go to /login
+    """
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
