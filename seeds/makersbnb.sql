@@ -59,15 +59,15 @@ CREATE TABLE bookings (
 
 
 INSERT INTO users (username, email, phone_number, password) VALUES
-('user_one', 'user_one@sample.com', '11111111111', 'password111'),
-('user_two', 'user_two@sample.com', '22222222222', 'password222'),
-('user_three', 'user_three@sample.com', '33333333333', 'password333');
+('user_one', 'user_one@example.com', '07123456789', 'password111'),
+('user_two', 'user_two@example.com', '07987654321', 'password222'),
+('user_three', 'user_three@example.com', '07891243567', 'password333');
 
 
 INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES
-('Cool Place1', 100.00, 'Fantastic place', 'Nottingham', 'https://www.placecats.com/bella/300/200', 1),
-('Cool Place2', 200.00, 'Really Fantastic place', 'London', 'https://www.placecats.com/neo_banana/300/200', 2),
-('Cool Place3', 300.00, 'Really really Fantastic place', 'Manchester', 'https://placecats.com/millie/300/200', 3);
+('Cosy cottage', 100.00, 'Fantastic place', 'Margate', '201.jpeg', 1),
+('Extravagant mansion', 200.00, 'Really Fantastic place', 'London', '202.jpeg', 2),
+('Deluxe hotel', 300.00, 'Really really Fantastic place', 'New York', '203.jpeg', 3);
 
 
 INSERT INTO availabilities (start_date, end_date, property_id) VALUES
