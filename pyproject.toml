@@ -1,9 +1,9 @@
 [tool.ruff]
 target-version = "py312"
-select = [
+lint.select = [
     "ALL", # include all the rules, including new ones
 ]
-ignore = [
+lint.ignore = [
     #### specific rules
     "D101",
     "D102",
@@ -13,6 +13,7 @@ ignore = [
     "D106",
     "D107",
     "D200",
+    "D203",
     "D205",
     "D212",
     "D400",
@@ -24,4 +25,5 @@ ignore = [
     "TD002",
     "TD003",
     "FIX002", # too verbose descriptions of todos
+    "COM812",
 ]
