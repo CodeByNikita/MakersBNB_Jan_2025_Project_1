@@ -94,3 +94,47 @@ def test_get_login_page(page, test_web_address) -> None:
     expect(page.get_by_role("heading", name="Login")).to_be_visible()
     expect(page.get_by_placeholder("Username")).to_be_visible()
     expect(page.get_by_placeholder("password")).to_be_visible()
+
+
+def test_login_submit_valid(page, test_web_address, db_connection) -> None:
+    """
+    Test that valid logins work.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+    page.get_by_placeholder("Username").fill("user_one")
+    page.get_by_placeholder("password").fill("password111")
+    page.get_by_role("button", name="login").click()
+    expect(page).to_have_url(f"http://{test_web_address}/dashboard")
+
+
+def test_login_submit_invalid_username(page, test_web_address, db_connection) -> None:
+    """
+    Test that invalid logins are rejected.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+    page.get_by_placeholder("Username").fill("user_does_not_exist")
+    page.get_by_placeholder("password").fill("password111")
+    page.get_by_role("button", name="login").click()
+    expect(page).to_have_url(f"http://{test_web_address}/login")
+
+def test_login_submit_invalid_password(page, test_web_address, db_connection) -> None:
+    """
+    Test that invalid logins are rejected.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+    page.get_by_placeholder("Username").fill("user_one")
+    page.get_by_placeholder("password").fill("this_is_incorrect")
+    page.get_by_role("button", name="login").click()
+    expect(page).to_have_url(f"http://{test_web_address}/login")
