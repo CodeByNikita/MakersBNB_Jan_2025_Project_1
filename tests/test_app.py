@@ -1,7 +1,7 @@
 from playwright.sync_api import expect
 import pytest
 
-@pytest.skip(reason="Database is seeded by pytest")
+@pytest.mark.skip(reason="Database is seeded by pytest")
 def test_get_index_no_listings(page, test_web_address) -> None:
     """
     We can render the index page and it does not have listings.
