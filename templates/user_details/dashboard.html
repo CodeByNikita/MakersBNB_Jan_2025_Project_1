@@ -23,7 +23,7 @@
 	<table>
 		<thead>
 			<tr>
-				<th></th>
+                <th>Image</th>
 				<th>Name</th>
 				<th>Location</th>
 				<th>Description</th>
@@ -33,11 +33,11 @@
 		<tbody>
 			{% for listing in listings %}
 			<tr>
-				<td>{{ listing.image }}</td>
-				<td>{{ listing.name }}</td>
+                <td><img src="{{ listing.image_url }}"/></td>
+                <td><a href="{{ url_for('get_single_listing', listing_id=listing.id) }}">{{ listing.name }}</a></td>
 				<td>{{ listing.location }}</td>
 				<td>{{ listing.description }}</td>
-				<td>{{ listing.price }}</td>
+				<td>£{{ listing.price_per_night }}</td>
 			</tr>
 			{% endfor %}
 		</tbody>

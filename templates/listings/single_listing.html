@@ -3,10 +3,15 @@
 <div>
     <img src="{{ listing.image_url }}" alt="" />
     <h1>{{ listing.name }}</h1>
+    <p>Hosted by {{ user.username }}</p>
+    <p>£{{ listing.price_per_night }} per night</p>
     <p>{{ listing.location }}</p>
     <p>{{ listing.description }}</p>
-    {% for slot in availability %}
-        <p>Available between {{ slot.start_date }} - {{ slot.end-date }}</p>
+    {% for slot in availabilities %}
+        <p>Available between {{ slot.start_date }} - {{ slot.end_date }}</p>
     {% endfor %}
+    <h2>contact</h2>
+    <p><a href="mailto:{{ user.email }}">{{ user.email }}</a></p>
+    <p><a href="tel:{{ user.phone_number }}">{{ user.phone_number }}</a></p>
 </div>
 {% endblock %}
