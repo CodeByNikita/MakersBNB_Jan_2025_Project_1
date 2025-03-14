@@ -6,6 +6,7 @@
     <input type="text" placeholder="Username" name="username" required>
     <label for="password">Password:</label>
     <input type="password" placeholder="password" name="password" minlength="10" required>
+	<input type="hidden" name="next" value="{{ request.args.get('next', '') }}" />
     <button type="submit">Login</button>
 </form>
 {% endblock %}

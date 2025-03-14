@@ -1,3 +1,4 @@
+import functools
 import os
 
 from flask import Flask, redirect, render_template, request, session, url_for
@@ -20,6 +21,16 @@ app.secret_key = "ssshhhhhh"
 /listing/id     (find listing / update / delete / add availability / delete availability)
 /listing/add    (Create listings)
 """
+
+
+def login_required(func):
+    @functools.wraps(func)
+    def secure_function(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("get_login", next=request.url)), 403
+        return func(*args, **kwargs)
+
+    return secure_function
 
 
 @app.errorhandler(404)
@@ -79,9 +90,12 @@ def submit_login():
     user_repository = UserRepository(connection)
     username: str = request.form["username"]
     password: str = request.form["password"]
+    next_url = request.form.get("next")
     user_id = user_repository.check_user_exists(username, password)
     if user_id:
         session["user_id"] = user_id
+        if next_url:
+            return redirect(next_url)
         return redirect(url_for("get_dashboard"))
     return render_template("user_details/login.html")
 
@@ -93,22 +107,21 @@ def logout():
 
 
 @app.route("/dashboard", methods=["GET"])
+@login_required
 def get_dashboard() -> str:
     connection = get_flask_database_connection(app)
     user_repository = UserRepository(connection)
     user_id = session.get("user_id")
-    if user_id:
-        user = user_repository.find(user_id["id"])
-        if user:
-            property_repository = PropertyRepository(connection)
-            listings = property_repository.find_by_user(user_id["id"])
-            return render_template(
-                "user_details/dashboard.html",
-                user=user,
-                listings=listings,
-            )
-        return render_template("404.html"), 404
-    return render_template("/errors/403.html"), 403
+    user = user_repository.find(user_id)
+    if user:
+        property_repository = PropertyRepository(connection)
+        listings = property_repository.find_by_user(user_id)
+        return render_template(
+            "user_details/dashboard.html",
+            user=user,
+            listings=listings,
+        )
+    return render_template("404.html"), 404
 
 
 @app.route("/listing/<int:listing_id>")
@@ -131,11 +144,13 @@ def get_single_listing(listing_id: int) -> str:
 
 
 @app.route("/listing/add", methods=["GET"])
+@login_required
 def get_new_listing():
     return render_template("listings/add_listing.html")
 
 
 @app.route("/listing/add", methods=["POST"])
+@login_required
 def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
     property_repository = PropertyRepository(connection)
