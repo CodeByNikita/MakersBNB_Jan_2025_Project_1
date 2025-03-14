@@ -3,11 +3,10 @@ import os
 from flask import Flask, redirect, render_template, request, session
 
 from lib.database_connection import get_flask_database_connection
+from lib.property import Property
 
 from lib.property_repository import PropertyRepository
 from lib.user import User
-from lib.user_repository import UserRepository
-
 from lib.user_repository import UserRepository
 
 # Create a new Flask app
@@ -128,15 +127,29 @@ def show_my_listings():
     connection = get_flask_database_connection(app)
     return render_template("listings/my_listings.html")
 
+
 @app.route("/mylistings/add", methods=["GET"])
 def show_new_listing_page():
-    connection = get_flask_database_connection(app)
     return render_template("listings/add_listing.html")
 
+
 @app.route("/mylistings/add", methods=["POST"])
-def submit_new_listing():
+def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
-    return redirect("/mylistings")
+    property_repository = PropertyRepository(connection)
+    listing = Property(
+        None,
+        request.form["name"],
+        request.form["price"],
+        request.form["description"],
+        request.form["location"],
+        request.form["image"],
+        user_id = session.get["user_id"]
+    )
+    listing_id = property_repository.add(listing)
+    if listing_id:
+        return redirect(f"/listing/{listing_id}")
+    return render_template("listings/add_listing.html")
 
 # user id followed by listing id
 @app.route("/mylistings/<int:property_id>", methods=["GET"])

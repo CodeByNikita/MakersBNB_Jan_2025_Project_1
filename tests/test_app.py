@@ -78,10 +78,11 @@ def test_get_add_listing_page(page, test_web_address) -> None:
     expect(page.get_by_role("heading", name="Add a listing")).to_be_visible()
 
 
-def test_submit_add_listing_page(page, test_web_address) -> None:
+def test_submit_add_listing_page(page, test_web_address, db_connection) -> None:
     """
     We can submit the /mylistings/add page
     """
+    db_connection.seed("seeds/makersbnb.sql")
     page.goto(f"http://{test_web_address}/mylistings/add")
     page.get_by_placeholder("Name").fill("Example Property")
     page.get_by_placeholder("Description").fill("A beautiful cottage by the sea.")
@@ -92,7 +93,8 @@ def test_submit_add_listing_page(page, test_web_address) -> None:
     file_chooser.set_files("tests/200.jpeg")
     page.get_by_placeholder("100.00").fill("200")
     page.get_by_role("button", name="Add property").click()
-    expect(page).to_have_url(f"http://{test_web_address}/mylistings")
+    expect(page).to_have_url(f"http://{test_web_address}/listing/4")
+
 
     
 def test_get_error(page, test_web_address):
