@@ -1,9 +1,7 @@
 import functools
 import os
-from pathlib import Path
 
 from flask import Flask, redirect, render_template, request, session, url_for
-from werkzeug.utils import secure_filename
 
 from lib.availability_repository import AvailabilityRepository
 from lib.database_connection import get_flask_database_connection
@@ -14,9 +12,6 @@ from lib.user_repository import UserRepository
 
 app = Flask(__name__)
 app.secret_key = "ssshhhhhh"
-ALLOWED_EXTENSIONS = {"jpg", "jpeg", "webp", "avif", "png"}
-UPLOAD_FOLDER = "/static/uploads/"
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 """
 /homepage       (get listings)
@@ -160,28 +155,19 @@ def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
     property_repository = PropertyRepository(connection)
     user_id = (session.get("user_id"),)
-    file = request.files["image"]
-    if file and allowed_file(file.filename):
-        filename = secure_filename(file.filename)
     listing = Property(
         None,
         request.form["name"],
         request.form["price"],
         request.form["description"],
         request.form["location"],
-        filename,
-        user_id[0],
+        request.form["image"],
+        user_id[0]["id"],
     )
     listing_id = property_repository.add(listing)
     if listing_id:
-        if filename:
-            file.save(Path(app.config["UPLOAD_FOLDER"], filename))
         return redirect(f"/listing/{listing_id}")
     return render_template("listings/add_listing.html")
-
-
-def allowed_file(filename: str) -> bool:
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 # These lines start the server if you run this file directly

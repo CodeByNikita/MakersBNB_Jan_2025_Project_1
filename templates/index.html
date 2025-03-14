@@ -3,7 +3,7 @@
     {% if listings | length > 0 %}
         {% for listing in listings %}
             <article>
-                <img src="static/uploads/{{ listing.image_url }}" alt="" />
+                <img src="{{ listing.image_url }}" alt="" />
                 <h1>{{ listing.name }}</h1>
                 <p>{{ listing.location }}</p>
                 <p>{{ listing.description }}</p>

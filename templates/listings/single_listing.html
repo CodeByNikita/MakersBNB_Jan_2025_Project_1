@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% block content %}
 <div>
-    <img src="/static/uploads/{{ listing.image_url }}" alt="" />
+    <img src="{{ listing.image_url }}" alt="" />
     <h1>{{ listing.name }}</h1>
     <p>Hosted by {{ user.username }}</p>
     <p>£{{ listing.price_per_night }} per night</p>
