@@ -97,7 +97,7 @@ class UserRepository:
 
         return rows_updated > 0
 
-    def check_user_exists(self, username: str, password: str) -> int | None:
+    def check_user_exists(self, username: str, password: str) -> int | bool:
         """
         Check that a user has input the correct username and password combination when logging in
         """
@@ -106,8 +106,8 @@ class UserRepository:
             [username, password],
         )
         if rows:
-            return rows[0]
-        return None
+            return rows[0]["id"]
+        return False
 
     def validate(self, user) -> bool:
         """
