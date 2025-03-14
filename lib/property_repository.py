@@ -16,14 +16,20 @@ class PropertyRepository:
 
         This method returns a list of property objects
         """
+        properties = []
         rows = self._connection.execute("SELECT * FROM properties;")
-        if rows:
-            properties = []
-            for row in rows:
-                property = Property(row["id"], row["name"], row["price_per_night"], row["description"], row["location"], row["image_url"], row["user_id"])
-                properties.append(property)
-            return properties
-        return None
+        for row in rows:
+            property = Property(
+                row["id"],
+                row["name"],
+                row["price_per_night"],
+                row["description"],
+                row["location"],
+                row["image_url"],
+                row["user_id"],
+            )
+            properties.append(property)
+        return properties
 
     def find(self, id: int) -> object | None:
         """
@@ -34,47 +40,46 @@ class PropertyRepository:
         rows = self._connection.execute("SELECT * FROM properties WHERE id = %s;", [id])
         if rows:
             row = rows[0]
-            property = Property(row["id"], row["name"], row["price_per_night"], row["description"], row["location"], row["image_url"], row["user_id"])
+            property = Property(
+                row["id"],
+                row["name"],
+                row["price_per_night"],
+                row["description"],
+                row["location"],
+                row["image_url"],
+                row["user_id"],
+            )
             return property
         return None
 
-
-    def find_by_user(self, username) -> object | None:
+    def find_by_user(self, user_id) -> object | None:
         """
-        Find properties listed by a particular user 
+        Find properties listed by a particular user
         for the purposes of viewing a user's own listings and eventually others.
 
         This method should return a list of property objects.
         """
-        rows = self._connection.execute("""SELECT properties.id AS property_id, 
-                                        properties.name, properties.price_per_night,
-                                        properties.description, properties.location,
-                                        properties.image_url, properties.user_id 
-                                        FROM users
-                                        JOIN properties
-                                        ON properties.user_id = users.id
-                                        WHERE users.username = %s;""", [username])
-        if rows:
-            properties = []
-            for row in rows:
-                property = Property(row["id"], row["name"], row["price_per_night"], row["description"], row["location"], row["image_url"], row["user_id"])
-                properties.append(property)
-            return properties
-        return None
+        rows = self._connection.execute(
+            "SELECT properties.id AS property_id, properties.name, properties.price_per_night, properties.description, properties.location, properties.image_url, properties.user_id FROM users JOIN properties ON properties.user_id = users.id WHERE users.id= %s;",
+            [user_id],
+        )
+        properties = []
+        for row in rows:
+            property = Property(
+                row["id"],
+                row["name"],
+                row["price_per_night"],
+                row["description"],
+                row["location"],
+                row["image_url"],
+                row["user_id"],
+            )
+            properties.append(property)
+        return properties
 
     def add(self, property: object) -> object:
         """Adds a single property to the database."""
-        rows = self._connection.execute(
-            "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;",
-            [
-                property.name,
-                property.price_per_night,
-                property.description,
-                property.location,
-                property.image_url,
-                property.user_id,
-            ],
-        )
+        rows = self._connection.execute( "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;", [ property.name, property.price_per_night, property.description, property.location, property.image_url, property.user_id, ])
         row = rows[0]
         listing = row["id"]
         return listing
@@ -82,7 +87,7 @@ class PropertyRepository:
     def validate_name(self, property) -> bool:
         """
         Checks that the property name is valid.
-        
+
         Valid names should only contain Alphanumeric characters and dashes
         """
         NAME_REGEX = re.compile(r"^[\w\-\ ]+$")
@@ -109,4 +114,3 @@ class PropertyRepository:
         if isinstance(price, (int, float)) and price > 0:
             return True
         return False
-
