@@ -74,7 +74,12 @@ class UserRepository:
 
     def add(self, user) -> object:
         """Adds a single user to the database."""
-        if not self.validate(user):
+        if (
+            not self.validate(user)
+            or self.username_exists(user.username)
+            or self.email_exists(user.email)
+            or self.phone_number_exists(user.phone_number)
+        ):
             return False
         rows = self._connection.execute(
             "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s) RETURNING id;",
@@ -153,3 +158,34 @@ class UserRepository:
         if USERNAME_REGEX.fullmatch(username):
             return True
         return False
+
+    def username_exists(self, username: str) -> bool:
+        rows = self._connection.execute(
+            "SELECT id FROM users WHERE username = %s;",
+            [username],
+        )
+        return rows
+
+    def email_exists(self, email: str) -> bool:
+        """
+        Check if an email exists in the database.
+
+        We only want unique emails in the database.
+        """
+        rows = self._connection.execute(
+            "SELECT id FROM users WHERE email = %s;",
+            [email],
+        )
+        return rows
+
+    def phone_number_exists(self, phone_number: str) -> bool:
+        """
+        Check if an phone_number exists in the database.
+
+        We only want unique phone numbers in the database.
+        """
+        rows = self._connection.execute(
+            "SELECT id FROM users WHERE phone_number = %s;",
+            [phone_number],
+        )
+        return rows
