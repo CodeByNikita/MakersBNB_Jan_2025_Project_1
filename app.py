@@ -43,15 +43,25 @@ def get_index():
 
 @app.route("/signup", methods=["GET"])
 def get_signup():
-    connection = get_flask_database_connection(app)
     return render_template("user_details/signup.html")
 
 
 @app.route("/signup", methods=["POST"])
 def submit_signup():
     connection = get_flask_database_connection(app)
-    # on successful sign up, user redirected to homepage
-    return redirect(url_for("get_index"))
+    user_repository = UserRepository(connection)
+    user = User(
+        None,
+        request.form["username"],
+        request.form["email"],
+        request.form["phone_number"],
+        request.form["password"],
+    )
+    new_user = user_repository.add(user)
+    if new_user:
+        session["user_id"] = new_user
+        return redirect(url_for("get_dashboard"))
+    return render_template("user_details/signup.html")
 
 
 @app.route("/login", methods=["GET"])
@@ -75,39 +85,23 @@ def submit_login():
     return render_template("user_details/login.html")
 
 
-@app.route("/signup", methods=["GET"])
-def get_signup_page():
-    return render_template("user_details/signup.html")
-
-
-@app.route("/signup", methods=["POST"])
-def signup():
-    connection = get_flask_database_connection(app)
-    user_repository = UserRepository(connection)
-    user = User(
-        None,
-        request.form["username"],
-        request.form["email"],
-        request.form["phone_number"],
-        request.form["password"],
-    )
-    if user_repository.add(user):
-        return redirect("/dashboard")
-    return render_template("user_details/signup.html")
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("get_index"))
 
 
 @app.route("/dashboard", methods=["GET"])
 def get_dashboard() -> str:
     connection = get_flask_database_connection(app)
     user_repository = UserRepository(connection)
-    # Get user_id from session
-    # IF NO SESSION ID, return 403 error
-    # else, continue
-    user = user_repository.find(user_id)
-    # Get all listings by user ID (join request?)
-    if user:
-        return render_template("user_details/dashboard.html", user=user)
-    return render_template("404.html"), 404
+    user_id = session.get("user_id")
+    if user_id:
+        user = user_repository.find(user_id['id'])
+        if user:
+            return render_template("user_details/dashboard.html", user=user)
+        return render_template("404.html"), 404
+    return render_template("/errors/403.html"), 403
 
 
 @app.route("/listing/<int:listing_id>")

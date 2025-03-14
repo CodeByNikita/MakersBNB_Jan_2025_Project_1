@@ -76,12 +76,12 @@ class UserRepository:
         """Adds a single user to the database."""
         if not self.validate(user):
             return False
-
-        self._connection.execute(
-            "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s);",
+        rows = self._connection.execute(
+            "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s) RETURNING id;",
             [user.username, user.email, user.phone_number, user.password],
         )
-        return True
+        return rows[0]
+
 
     def update(self, user) -> bool:
         """Updates an existing user in the database."""
