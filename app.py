@@ -97,7 +97,7 @@ def get_dashboard() -> str:
     user_repository = UserRepository(connection)
     user_id = session.get("user_id")
     if user_id:
-        user = user_repository.find(user_id['id'])
+        user = user_repository.find(user_id["id"])
         if user:
             return render_template("user_details/dashboard.html", user=user)
         return render_template("404.html"), 404
@@ -111,7 +111,7 @@ def get_single_listing(listing_id: int) -> str:
     listing = listing_repository.find(listing_id)
     if listing:
         return render_template("listings/single_listing.html", listing=listing)
-    return render_template("error/404.html"), 404
+    return render_template("errors/404.html"), 404
 
 
 @app.route("/listing/add", methods=["GET"])
@@ -130,7 +130,7 @@ def submit_new_listing() -> str:
         request.form["description"],
         request.form["location"],
         request.form["image"],
-        user_id=session.get["user_id"],
+        user_id=session.get("user_id"),
     )
     listing_id = property_repository.add(listing)
     if listing_id:
