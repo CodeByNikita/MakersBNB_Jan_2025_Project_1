@@ -1,9 +1,11 @@
 import os
 
-from flask import Flask, redirect, render_template
+from flask import Flask, redirect, render_template, request
 
 from lib.database_connection import get_flask_database_connection
 from lib.property_repository import PropertyRepository
+from lib.user import User
+from lib.user_repository import UserRepository
 
 # Create a new Flask app
 app = Flask(__name__)
@@ -47,14 +49,24 @@ def get_login_page():
 
 @app.route("/signup", methods=["GET"])
 def get_signup_page():
-    connection = get_flask_database_connection(app)
     return render_template("user_details/signup.html")
+
 
 @app.route("/signup", methods=["POST"])
 def signup():
     connection = get_flask_database_connection(app)
-    # on successful sign up, user redirected to homepage
-    return redirect("/")
+    user_repository = UserRepository(connection)
+    user = User(
+        None,
+        request.form["username"],
+        request.form["email"],
+        request.form["phone_number"],
+        request.form["password"],
+    )
+    if user_repository.add(user):
+        return redirect("/dashboard")
+    return render_template("user_details/signup.html")
+
 
 @app.route("/profile", methods=["GET"])
 def get_profile_page(id):
