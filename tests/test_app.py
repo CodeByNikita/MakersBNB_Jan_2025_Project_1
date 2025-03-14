@@ -78,10 +78,11 @@ def test_get_add_listing_page(page, test_web_address) -> None:
     expect(page.get_by_role("heading", name="Add a listing")).to_be_visible()
 
 
-def test_submit_add_listing_page(page, test_web_address) -> None:
+def test_submit_add_listing_page(page, test_web_address, db_connection) -> None:
     """
     We can submit the /mylistings/add page
     """
+    db_connection.seed("seeds/makersbnb.sql")
     page.goto(f"http://{test_web_address}/mylistings/add")
     page.get_by_placeholder("Name").fill("Example Property")
     page.get_by_placeholder("Description").fill("A beautiful cottage by the sea.")
@@ -92,7 +93,8 @@ def test_submit_add_listing_page(page, test_web_address) -> None:
     file_chooser.set_files("tests/200.jpeg")
     page.get_by_placeholder("100.00").fill("200")
     page.get_by_role("button", name="Add property").click()
-    expect(page).to_have_url(f"http://{test_web_address}/mylistings")
+    expect(page).to_have_url(f"http://{test_web_address}/listing/4")
+
 
     
 def test_get_error(page, test_web_address):
@@ -109,7 +111,8 @@ def test_get_sign_up_page(page, test_web_address) -> None:
     page.goto(f"http://{test_web_address}/signup")
     expect(page.get_by_role("heading", name="Sign up")).to_be_visible()
 
-def test_submit_sign_up_page(page, test_web_address) -> None:
+
+def test_submit_valid_sign_up_page(page, test_web_address) -> None:
     """
     We can submit the /signup page
     """
@@ -119,7 +122,7 @@ def test_submit_sign_up_page(page, test_web_address) -> None:
     page.get_by_placeholder("password").fill("password123!")
     page.get_by_placeholder("07123456789").fill("07123456789")
     page.get_by_role("button").click()
-    expect(page).to_have_url(f"http://{test_web_address}/")
+    expect(page).to_have_url(f"http://{test_web_address}/dashboard")
 
 def test_get_login_page(page, test_web_address) -> None:
     """
@@ -174,3 +177,14 @@ def test_login_submit_invalid_password(page, test_web_address, db_connection) ->
     page.get_by_role("button", name="login").click()
     expect(page).to_have_url(f"http://{test_web_address}/login")
 
+def test_submit_invalid_sign_up_page(page, test_web_address) -> None:
+    """
+    We can submit the /signup page
+    """
+    page.goto(f"http://{test_web_address}/signup")
+    page.get_by_placeholder("Username").fill("     ")
+    page.get_by_placeholder("example@example.com").fill("test@example.com")
+    page.get_by_placeholder("password").fill("password123!")
+    page.get_by_placeholder("07123456789").fill("07123456789")
+    page.get_by_role("button").click()
+    expect(page).to_have_url(f"http://{test_web_address}/signup")

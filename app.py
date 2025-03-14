@@ -3,7 +3,12 @@ import os
 from flask import Flask, redirect, render_template, request, session, url_for
 
 from lib.database_connection import get_flask_database_connection
+
+from lib.property import Property
+
 from lib.property_repository import PropertyRepository
+from lib.user import User
+
 from lib.user_repository import UserRepository
 
 app = Flask(__name__)
@@ -26,7 +31,7 @@ def page_not_found(error):
 
 
 @app.errorhandler(403)
-def page_not_found(error):
+def page_not_allowed(error):
     """Return 403 error on 403 error."""
     return render_template("errors/403.html"), 403
 
@@ -70,6 +75,29 @@ def submit_login():
     return render_template("user_details/login.html")
 
 
+
+@app.route("/signup", methods=["GET"])
+def get_signup_page():
+    return render_template("user_details/signup.html")
+
+
+@app.route("/signup", methods=["POST"])
+def signup():
+    connection = get_flask_database_connection(app)
+    user_repository = UserRepository(connection)
+    user = User(
+        None,
+        request.form["username"],
+        request.form["email"],
+        request.form["phone_number"],
+        request.form["password"],
+    )
+    if user_repository.add(user):
+        return redirect("/dashboard")
+    return render_template("user_details/signup.html")
+
+
+
 @app.route("/dashboard", methods=["GET"])
 def get_dashboard() -> str:
     connection = get_flask_database_connection(app)
@@ -96,15 +124,25 @@ def get_single_listing(listing_id: int) -> str:
 
 @app.route("/listing/add", methods=["GET"])
 def get_new_listing():
-    connection = get_flask_database_connection(app)
     return render_template("listings/add_listing.html")
 
-
 @app.route("/listing/add", methods=["POST"])
-def submit_new_listing():
+def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
-    return redirect("")
-
+    property_repository = PropertyRepository(connection)
+    listing = Property(
+        None,
+        request.form["name"],
+        request.form["price"],
+        request.form["description"],
+        request.form["location"],
+        request.form["image"],
+        user_id = session.get["user_id"]
+    )
+    listing_id = property_repository.add(listing)
+    if listing_id:
+        return redirect(f"/listing/{listing_id}")
+    return render_template("listings/add_listing.html")
 
 # These lines start the server if you run this file directly
 # They also start the server configured to use the test database
