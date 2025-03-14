@@ -66,7 +66,7 @@ class PropertyRepository:
         properties = []
         for row in rows:
             property = Property(
-                row["id"],
+                row["property_id"],
                 row["name"],
                 row["price_per_night"],
                 row["description"],
@@ -79,7 +79,17 @@ class PropertyRepository:
 
     def add(self, property: object) -> object:
         """Adds a single property to the database."""
-        rows = self._connection.execute( "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;", [ property.name, property.price_per_night, property.description, property.location, property.image_url, property.user_id, ])
+        rows = self._connection.execute(
+            "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;",
+            [
+                property.name,
+                property.price_per_night,
+                property.description,
+                property.location,
+                property.image_url,
+                property.user_id,
+            ],
+        )
         row = rows[0]
         listing = row["id"]
         return listing
