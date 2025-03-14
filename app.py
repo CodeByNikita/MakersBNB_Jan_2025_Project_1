@@ -66,6 +66,9 @@ def submit_signup():
 
 @app.route("/login", methods=["GET"])
 def get_login():
+    user_id = session.get("user_id")
+    if user_id:
+        return redirect(url_for("get_dashboard"))
     return render_template("user_details/login.html")
 
 

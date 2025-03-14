@@ -76,12 +76,12 @@ class UserRepository:
         """Adds a single user to the database."""
         if not self.validate(user):
             return False
-
         rows = self._connection.execute(
             "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s) RETURNING id;",
             [user.username, user.email, user.phone_number, user.password],
         )
         return rows[0]
+
 
     def update(self, user) -> bool:
         """Updates an existing user in the database."""
@@ -101,8 +101,6 @@ class UserRepository:
     def check_user_exists(self, username: str, password: str) -> int | None:
         """
         Check that a user has input the correct username and password combination when logging in
-
-        Returns true if user exists and both inputs are correct
         """
         rows = self._connection.execute(
             "SELECT id FROM users WHERE users.username = %s AND users.password = %s;",
@@ -154,20 +152,5 @@ class UserRepository:
         USERNAME_REGEX = re.compile(r"^[a-zA-Z0-9_]+$")
         username = user.username
         if USERNAME_REGEX.fullmatch(username):
-            return True
-        return False
-
-    def check_user_exists(self, username, password) -> bool:
-        """
-        Check that a user has input the correct username and password combination when logging in
-
-        Returns true if user exists and both inputs are correct
-        """
-        rows = self._connection.execute(
-            """SELECT id FROM users WHERE users.username = %s AND 
-                                        users.password = %s;""",
-            [username, password],
-        )
-        if rows:
             return True
         return False
