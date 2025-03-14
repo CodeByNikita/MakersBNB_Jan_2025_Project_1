@@ -4,6 +4,7 @@ import re
 
 from lib.availability import Availability
 
+
 class AvailabilityRepository:
     def __init__(self, connection) -> None:
         """Initialises AvailabilityRepository class."""

@@ -1,6 +1,7 @@
 from playwright.sync_api import expect
 import pytest
 
+
 @pytest.mark.skip(reason="Database is seeded by pytest")
 def test_get_index_no_listings(page, test_web_address) -> None:
     """
