@@ -1,10 +1,10 @@
 from playwright.sync_api import expect
 
+
 def test_get_index(page, test_web_address) -> None:
     """
     We can render the index page
     """
-
     page.goto(f"http://{test_web_address}/")
     p_tag = page.locator("p")
     expect(p_tag).to_have_text("No properties available")
@@ -17,6 +17,7 @@ def test_view_single_listing(page, test_web_address, db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     page.goto(f"http://{test_web_address}/listing/1")
     expect(page.get_by_role("heading", name="Cool Place1")).to_be_visible()
+
 
 def test_view_a_different_single_listing(page, test_web_address, db_connection) -> None:
     """
@@ -74,7 +75,8 @@ def test_get_sign_up_page(page, test_web_address) -> None:
     page.goto(f"http://{test_web_address}/signup")
     expect(page.get_by_role("heading", name="Sign up")).to_be_visible()
 
-def test_submit_sign_up_page(page, test_web_address) -> None:
+
+def test_submit_valid_sign_up_page(page, test_web_address) -> None:
     """
     We can submit the /signup page
     """
@@ -84,6 +86,17 @@ def test_submit_sign_up_page(page, test_web_address) -> None:
     page.get_by_placeholder("password").fill("password123!")
     page.get_by_placeholder("07123456789").fill("07123456789")
     page.get_by_role("button").click()
-    expect(page).to_have_url(f"http://{test_web_address}/")
+    expect(page).to_have_url(f"http://{test_web_address}/dashboard")
 
 
+def test_submit_invalid_sign_up_page(page, test_web_address) -> None:
+    """
+    We can submit the /signup page
+    """
+    page.goto(f"http://{test_web_address}/signup")
+    page.get_by_placeholder("Username").fill("     ")
+    page.get_by_placeholder("example@example.com").fill("test@example.com")
+    page.get_by_placeholder("password").fill("password123!")
+    page.get_by_placeholder("07123456789").fill("07123456789")
+    page.get_by_role("button").click()
+    expect(page).to_have_url(f"http://{test_web_address}/signup")
