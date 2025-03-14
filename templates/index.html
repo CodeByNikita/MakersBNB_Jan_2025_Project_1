@@ -3,10 +3,9 @@
     {% if listings | length > 0 %}
         {% for listing in listings %}
             <article>
-                <img src="static/uploads/{{ listing.image_url }}" alt="" />
+                <p><img src="static/uploads/{{ listing.image_url }}" alt="" /></p>
                 <h1>{{ listing.name }}</h1>
                 <p>{{ listing.location }}</p>
-                <p>{{ listing.description }}</p>
                 <a href="{{ url_for('get_single_listing', listing_id=listing.id) }}">Book now</a>
             </article>
         {% endfor %}
