@@ -91,7 +91,7 @@ def test_get_multiple_availabilities_with_property_id(db_connection) -> None:
     new_availability_2 = Availability(None, datetime.date(2025, 3, 1), datetime.date(2025, 3, 10), 2)
     repository.add(new_availability_1)
     repository.add(new_availability_2)
-    results = repository.find_by_property_id(2)
+    results = repository.get_by_property_id(2)
     assert results == [
         Availability(2, datetime.date(2025, 5, 1), datetime.date(2025, 5, 10), 2),
         Availability(5, datetime.date(2025, 3, 1), datetime.date(2025, 3, 10), 2)
