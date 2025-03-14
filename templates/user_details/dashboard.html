@@ -33,7 +33,7 @@
 		<tbody>
 			{% for listing in listings %}
 			<tr>
-                <td><img src="{{ listing.image_url }}"/></td>
+                <td><img src="/static/uploads/{{ listing.image_url }}"/></td>
                 <td><a href="{{ url_for('get_single_listing', listing_id=listing.id) }}">{{ listing.name }}</a></td>
 				<td>{{ listing.location }}</td>
 				<td>{{ listing.description }}</td>
