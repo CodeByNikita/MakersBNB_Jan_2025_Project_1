@@ -1,14 +1,22 @@
 from playwright.sync_api import expect
 
-
-def test_get_index(page, test_web_address) -> None:
+def test_get_index_no_listings(page, test_web_address) -> None:
     """
-    We can render the index page
+    We can render the index page and it does not have listings.
     """
     page.goto(f"http://{test_web_address}/")
     p_tag = page.locator("p")
     expect(p_tag).to_have_text("No properties available")
 
+def test_get_index_with_listings(page, test_web_address, db_connection) -> None:
+    """
+    We can render the index page and it has listings.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+
+    page.goto(f"http://{test_web_address}/")
+    expect(page.get_by_text("Cool Place1")).to_be_visible()
+    expect(page.get_by_text("Cool Place2")).to_be_visible()
 
 def test_view_single_listing(page, test_web_address, db_connection) -> None:
     """
@@ -18,6 +26,32 @@ def test_view_single_listing(page, test_web_address, db_connection) -> None:
     page.goto(f"http://{test_web_address}/listing/1")
     expect(page.get_by_role("heading", name="Cool Place1")).to_be_visible()
 
+    # We assert that it has the text "This is the homepage."
+    expect(p_tag).to_have_text("No properties available")
+
+
+def test_get_user_dashboard(page, test_web_address, db_connection) -> None:
+    """
+    Test that we can view a user's dashboard.
+
+    When a user is logged in, they should be able to view their dashboard.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/dashboard")
+    expect(page.get_by_role("heading", name="Dashboard")).to_be_visible()
+
+
+def test_can_not_view_other_users_dashboard(
+    page, test_web_address, db_connection
+) -> None:
+    """
+    Test that we can NOT view a user's dashboard.
+
+    Users can NOT view other users dashboards.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/dashboard")
+    expect(page.get_by_role("heading", name="Error 403 - Forbidden")).to_be_visible()
 
 def test_view_a_different_single_listing(page, test_web_address, db_connection) -> None:
     """
@@ -88,6 +122,58 @@ def test_submit_valid_sign_up_page(page, test_web_address) -> None:
     page.get_by_role("button").click()
     expect(page).to_have_url(f"http://{test_web_address}/dashboard")
 
+def test_get_login_page(page, test_web_address) -> None:
+    """
+    Test that the login page appears when we go to /login
+    """
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+
+
+def test_login_submit_valid(page, test_web_address, db_connection) -> None:
+    """
+    Test that valid logins work.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+    page.get_by_placeholder("Username").fill("user_one")
+    page.get_by_placeholder("password").fill("password111")
+    page.get_by_role("button", name="login").click()
+    expect(page).to_have_url(f"http://{test_web_address}/dashboard")
+
+
+def test_login_submit_invalid_username(page, test_web_address, db_connection) -> None:
+    """
+    Test that invalid logins are rejected.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+    page.get_by_placeholder("Username").fill("user_does_not_exist")
+    page.get_by_placeholder("password").fill("password111")
+    page.get_by_role("button", name="login").click()
+    expect(page).to_have_url(f"http://{test_web_address}/login")
+
+def test_login_submit_invalid_password(page, test_web_address, db_connection) -> None:
+    """
+    Test that invalid logins are rejected.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/login")
+    expect(page.get_by_role("heading", name="Login")).to_be_visible()
+    expect(page.get_by_placeholder("Username")).to_be_visible()
+    expect(page.get_by_placeholder("password")).to_be_visible()
+    page.get_by_placeholder("Username").fill("user_one")
+    page.get_by_placeholder("password").fill("this_is_incorrect")
+    page.get_by_role("button", name="login").click()
+    expect(page).to_have_url(f"http://{test_web_address}/login")
 
 def test_submit_invalid_sign_up_page(page, test_web_address) -> None:
     """
