@@ -123,6 +123,7 @@ def get_new_listing():
 def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
     property_repository = PropertyRepository(connection)
+    user_id = session.get("user_id"),
     listing = Property(
         None,
         request.form["name"],
@@ -130,7 +131,7 @@ def submit_new_listing() -> str:
         request.form["description"],
         request.form["location"],
         request.form["image"],
-        user_id=session.get("user_id"),
+        user_id[0]['id'],
     )
     listing_id = property_repository.add(listing)
     if listing_id:
