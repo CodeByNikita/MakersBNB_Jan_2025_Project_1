@@ -65,10 +65,9 @@ INSERT INTO users (username, email, phone_number, password) VALUES
 
 
 INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES
-('Cosy cottage', 100.00, 'Fantastic place', 'Margate', '201.jpeg', 1),
-('Extravagant mansion', 200.00, 'Really Fantastic place', 'London', '202.jpeg', 2),
-('Deluxe hotel', 300.00, 'Really really Fantastic place', 'New York', '203.jpeg', 3);
-
+('Cosy cottage', 100.00, 'Nestled in the heart of Margate, this charming and cosy cottage offers the perfect retreat for a relaxing getaway. Just a short stroll from the beach, vibrant shops, and local attractions, the cottage features a welcoming living space, a fully equipped kitchen, and a peaceful garden. Ideal for couples or small families, it’s the perfect blend of comfort and convenience for your seaside escape.', 'Margate', '201.jpeg', 1),
+('Extravagant mansion', 200.00, 'Experience luxury like never before in this extravagant mansion in the heart of London. Boasting opulent interiors, grand living spaces, and state-of-the-art amenities, this stunning property offers an unforgettable stay. With elegant bedrooms, a private garden, and impressive entertaining areas, it’s the perfect choice for those seeking sophistication and exclusivity in one of the world’s most vibrant cities.', 'London', '202.jpeg', 2),
+('Deluxe hotel', 300.00, 'Indulge in unparalleled luxury at this deluxe hotel in the heart of New York City. With stylish, spacious rooms and world-class amenities, it offers the perfect blend of comfort and sophistication. Located just steps from iconic landmarks, premier shopping, and vibrant dining, this hotel promises an unforgettable experience with exceptional service and stunning views of the city skyline.', 'New York', '203.jpeg', 3);
 
 INSERT INTO availabilities (start_date, end_date, property_id) VALUES
 ('2025-04-01', '2025-04-10', 1),
