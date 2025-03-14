@@ -1,16 +1,16 @@
 {% extends 'layout.html' %}
 {% block content %}
-    {% if properties | length > 0 %}
-        {% for property in properties %}
+    {% if listings | length > 0 %}
+        {% for listing in listings %}
             <div>
-                <img src="{{ property.image_url }}" alt="" />
-                <h1>{{ property.name }}</h1>
-                <p>{{ property.location }}</p>
-                <p>{{ property.description }}</p>
-                <a title="Property page" href="">Book now</a>
+                <img src="{{ listing.image_url }}" alt="" />
+                <h1>{{ listing.name }}</h1>
+                <p>{{ listing.location }}</p>
+                <p>{{ listing.description }}</p>
+                <a title="" href="">Book now</a>
             </div>
         {% endfor %}
     {% else %}
-    <p>No properties available</p>
+    <p>No listings available</p>
     {% endif %}
 {% endblock %}

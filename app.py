@@ -1,13 +1,17 @@
 import os
 
-from flask import Flask, redirect, render_template, request
+from flask import Flask, redirect, render_template, request, session
 
 from lib.database_connection import get_flask_database_connection
 from lib.property import Property
+
 from lib.property_repository import PropertyRepository
+from lib.user import User
+from lib.user_repository import UserRepository
 
 # Create a new Flask app
 app = Flask(__name__)
+app.secret_key = "ssshhhhhh"
 
 # == Your Routes Here ==
 
@@ -19,16 +23,19 @@ app = Flask(__name__)
 # add new listing (/mylistings/add)
 # one of my listings (/mylistings/<id>)
 # edit listing (/mylistings/<id>/edit)
-# profile details (/profile)
-# edit profile details (/profile/edit)
+# user dashboard details (/dashboard)
+# edit dashboard details (/dashboard/edit)
 
-'''
-Handles 404 errors
-'''
+
 @app.errorhandler(404)
 def page_not_found(error):
     """Return 404 page on 404 error."""
-    return render_template("/errors/404.html"), 404
+    return render_template("errors/404.html"), 404
+
+@app.errorhandler(403)
+def page_not_found(error):
+    """Return 403 error on 403 error."""
+    return render_template("errors/403.html"), 403
 
 
 # GET /index
@@ -38,30 +45,63 @@ def page_not_found(error):
 @app.route("/", methods=["GET"])
 def get_index():
     connection = get_flask_database_connection(app)
-    # connect to repository class,
-    return render_template("index.html")
+    listing_repository = PropertyRepository(connection)
+    listings = listing_repository.get()
+    return render_template("index.html", listings=listings)
 
 @app.route("/login", methods=["GET"])
 def get_login_page():
-    connection = get_flask_database_connection(app)
     return render_template("user_details/login.html")
+
+
+@app.route("/login", methods=["POST"])
+def submit_login():
+    connection = get_flask_database_connection(app)
+    user_repository = UserRepository(connection)
+    username: str = request.form["username"]
+    password: str = request.form["password"]
+    user_id = user_repository.check_user_exists(username, password)
+    if user_id:
+        session["user_id"] = user_id
+        return redirect("/dashboard")
+    return render_template("user_details/login.html")
+
 
 @app.route("/signup", methods=["GET"])
 def get_signup_page():
-    connection = get_flask_database_connection(app)
     return render_template("user_details/signup.html")
+
 
 @app.route("/signup", methods=["POST"])
 def signup():
     connection = get_flask_database_connection(app)
-    # on successful sign up, user redirected to homepage
-    return redirect("/")
+    user_repository = UserRepository(connection)
+    user = User(
+        None,
+        request.form["username"],
+        request.form["email"],
+        request.form["phone_number"],
+        request.form["password"],
+    )
+    if user_repository.add(user):
+        return redirect("/dashboard")
+    return render_template("user_details/signup.html")
 
-@app.route("/profile", methods=["GET"])
-def get_profile_page(id):
+
+
+@app.route("/dashboard", methods=["GET"])
+def get_user_dashboard() -> str:
     connection = get_flask_database_connection(app)
-    # profile = repository
-    return render_template("user_details/profile.html")
+    user_repository = UserRepository(connection)
+    # Get user_id from session
+    # IF NO SESSION ID, return 403 error
+    # else, continue
+    user = user_repository.find(user_id)
+    # Get all listings by user ID (join request?)
+    if user:
+        return render_template("user_details/dashboard.html", user=user)
+    return render_template("404.html"), 404
+
 
 @app.route("/profile/edit", methods=["GET"])
 def show_edit_profile_page(id):
@@ -73,7 +113,6 @@ def edit_profile_page(id):
     connection = get_flask_database_connection(app)
     return redirect("user_details/profile.html")
 
-
 @app.route("/listing/<int:listing_id>")
 def get_single_listing(listing_id: int) -> str:
     connection = get_flask_database_connection(app)
@@ -81,8 +120,7 @@ def get_single_listing(listing_id: int) -> str:
     listing = listing_repository.find(listing_id)
     if listing:
         return render_template("listings/single_listing.html", listing=listing)
-    return render_template("/error/404.html"), 404
-
+    return render_template("error/404.html"), 404
 
 @app.route("/mylistings", methods=["GET"])
 def show_my_listings():
@@ -113,7 +151,6 @@ def submit_new_listing() -> str:
         return redirect(f"/listing/{listing_id}")
     return render_template("listings/add_listing.html")
 
-
 # user id followed by listing id
 @app.route("/mylistings/<int:property_id>", methods=["GET"])
 def show_one_of_my_listings(id):
@@ -124,7 +161,6 @@ def show_one_of_my_listings(id):
 def edit_one_of_my_listings(id):
     connection = get_flask_database_connection(app)
     return render_template("listings/edit_listing.html")
-
 
 # These lines start the server if you run this file directly
 # They also start the server configured to use the test database
