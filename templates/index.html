@@ -2,13 +2,13 @@
 {% block content %}
     {% if listings | length > 0 %}
         {% for listing in listings %}
-            <div>
+            <article>
                 <img src="{{ listing.image_url }}" alt="" />
                 <h1>{{ listing.name }}</h1>
                 <p>{{ listing.location }}</p>
                 <p>{{ listing.description }}</p>
-                <a title="" href="">Book now</a>
-            </div>
+                <a href="{{ url_for('get_single_listing', listing_id=listing.id) }}">Book now</a>
+            </article>
         {% endfor %}
     {% else %}
     <p>No listings available</p>

@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
+from lib import user_repository
 from lib.database_connection import get_flask_database_connection
 from lib.property import Property
 from lib.property_repository import PropertyRepository
@@ -116,7 +117,9 @@ def get_single_listing(listing_id: int) -> str:
     listing_repository = PropertyRepository(connection)
     listing = listing_repository.find(listing_id)
     if listing:
-        return render_template("listings/single_listing.html", listing=listing)
+        user_repository = UserRepository(connection)
+        user = user_repository.find(listing.user_id)
+        return render_template("listings/single_listing.html", listing=listing, user=user)
     return render_template("errors/404.html"), 404
 
 
