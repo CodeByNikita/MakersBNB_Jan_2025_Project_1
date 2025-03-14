@@ -5,6 +5,8 @@ from flask import Flask, redirect, render_template, request, session
 from lib.database_connection import get_flask_database_connection
 
 from lib.property_repository import PropertyRepository
+from lib.user import User
+from lib.user_repository import UserRepository
 
 from lib.user_repository import UserRepository
 
@@ -68,14 +70,24 @@ def submit_login():
 
 @app.route("/signup", methods=["GET"])
 def get_signup_page():
-    connection = get_flask_database_connection(app)
     return render_template("user_details/signup.html")
+
 
 @app.route("/signup", methods=["POST"])
 def signup():
     connection = get_flask_database_connection(app)
-    # on successful sign up, user redirected to homepage
-    return redirect("/")
+    user_repository = UserRepository(connection)
+    user = User(
+        None,
+        request.form["username"],
+        request.form["email"],
+        request.form["phone_number"],
+        request.form["password"],
+    )
+    if user_repository.add(user):
+        return redirect("/dashboard")
+    return render_template("user_details/signup.html")
+
 
 
 @app.route("/dashboard", methods=["GET"])
