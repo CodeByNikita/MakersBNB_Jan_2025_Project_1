@@ -78,7 +78,7 @@ Finds availability by property_ID
 def test_get_one_availability_with_property_id(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = AvailabilityRepository(db_connection)
-    results = repository.find_by_property_id(3)
+    results = repository.get_by_property_id(3)
     assert results == [Availability(3, datetime.date(2025, 6, 1), datetime.date(2025, 6, 10), 3)]
 
 """
