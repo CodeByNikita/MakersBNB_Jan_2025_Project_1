@@ -3,22 +3,25 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>MakersBnB</title>
-        <link rel="stylesheet" href="https://cdn.simplecss.org/simple.css">
+    <title>MakersBnB</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='pico.classless.min.css') }}">
     </head>
     <body>
         <header>
-            <h1>MakersBNB</h1>
             <nav>
-                <a href="/" class="nav-button">Home</a>
-                {% if session %}
-                <a href="/dashboard" class="nav-button">Dashboard</a>
-                <a href="/listing/add" class="nav-button">Add listing</a>
-                <a href="/logout" class="nav-button">Logout</a>
-                {% else %}
-                <a href="/login" class="nav-button">Login</a>
-                <a href="/signup" class="nav-button">Sign Up</a>
-                {% endif %}
+                <h1><a href="/">MakersBnB</a></h1>
+            {% if session %}
+            <ul>
+                <li><a role="button" href="/dashboard">Dashboard</a></li>
+                <li><a role="button" href="/listing/add">Add listing</a></li>
+                <li><a role="button" href="/logout">Logout</a></li>
+            </ul>
+            {% else %}
+            <ul>
+                <li><a role="button" href="/login">Login</a>i</li>
+                <li><a role="button" href="/signup">Sign Up</a></li>
+            </ul>
+            {% endif %}
             </nav>
         </header>
         <main>

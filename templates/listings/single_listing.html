@@ -11,7 +11,7 @@
         <p>Available between {{ slot.start_date }} - {{ slot.end_date }}</p>
     {% endfor %}
     <h2>contact</h2>
-    <p><a href="mailto:{{ user.email }}">{{ user.email }}</a></p>
-    <p><a href="tel:{{ user.phone_number }}">{{ user.phone_number }}</a></p>
+    <p><a role="button" href="mailto:{{ user.email }}">{{ user.email }}</a></p>
+    <p><a role="button" href="tel:{{ user.phone_number }}">{{ user.phone_number }}</a></p>
 </div>
 {% endblock %}
