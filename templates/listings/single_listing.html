@@ -1,9 +1,9 @@
 {% extends 'layout.html' %}
 {% block content %}
 <article>
+    <p><img src="/static/uploads/{{ listing.image_url }}" alt="" /></p>
     <h1>{{ listing.name }}</h1>
     <p>Hosted by {{ user.username }}</p>
-    <p><img src="/static/uploads/{{ listing.image_url }}" alt="" /></p>
     <p>{{ listing.description }}</p>
     <h2>Details</h2>
     <ul>
