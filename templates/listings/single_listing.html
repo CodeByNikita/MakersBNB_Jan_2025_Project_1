@@ -5,8 +5,8 @@
     <h1>{{ listing.name }}</h1>
     <p>{{ listing.location }}</p>
     <p>{{ listing.description }}</p>
-    {% for slot in availability %}
-        <p>Available between {{ slot.start_date }} - {{ slot.end-date }}</p>
+    {% for slot in availabilities %}
+        <p>Available between {{ slot.start_date }} - {{ slot.end_date }}</p>
     {% endfor %}
 </div>
 {% endblock %}
