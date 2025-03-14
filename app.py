@@ -1,12 +1,14 @@
 import os
 
-from flask import Flask, redirect, render_template
+from flask import Flask, redirect, render_template, request, session
 
 from lib.database_connection import get_flask_database_connection
 from lib.property_repository import PropertyRepository
+from lib.user_repository import UserRepository
 
 # Create a new Flask app
 app = Flask(__name__)
+app.secret_key = "ssshhhhhh"
 
 # == Your Routes Here ==
 
@@ -43,6 +45,20 @@ def get_index():
 @app.route("/login", methods=["GET"])
 def get_login_page():
     return render_template("user_details/login.html")
+
+
+@app.route("/login", methods=["POST"])
+def submit_login():
+    connection = get_flask_database_connection(app)
+    user_repository = UserRepository(connection)
+    username: str = request.form["username"]
+    password: str = request.form["password"]
+    user_id = user_repository.check_user_exists(username, password)
+    if user_id:
+        session["user_id"] = user_id
+        return redirect("/dashboard")
+    return render_template("user_details/login.html")
+
 
 @app.route("/signup", methods=["GET"])
 def get_signup_page():

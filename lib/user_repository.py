@@ -63,7 +63,20 @@ class UserRepository:
         )
         
         return rows_updated > 0
-    
+
+    def check_user_exists(self, username: str, password: str) -> int | None:
+        """
+        Check that a user has input the correct username and password combination when logging in
+
+        Returns true if user exists and both inputs are correct
+        """
+        rows = self._connection.execute(
+            "SELECT id FROM users WHERE users.username = %s AND users.password = %s;",
+            [username, password],
+        )
+        if rows:
+            return rows[0]
+        return None
 
     def validate(self, user) -> bool:
         """
