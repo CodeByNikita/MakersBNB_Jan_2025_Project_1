@@ -3,7 +3,9 @@ import os
 from flask import Flask, redirect, render_template, request, session
 
 from lib.database_connection import get_flask_database_connection
+
 from lib.property_repository import PropertyRepository
+
 from lib.user_repository import UserRepository
 
 # Create a new Flask app
@@ -20,8 +22,9 @@ app.secret_key = "ssshhhhhh"
 # add new listing (/mylistings/add)
 # one of my listings (/mylistings/<id>)
 # edit listing (/mylistings/<id>/edit)
-# profile details (/profile)
-# edit profile details (/profile/edit)
+# user dashboard details (/dashboard)
+# edit dashboard details (/dashboard/edit)
+
 
 @app.errorhandler(404)
 def page_not_found(error):
@@ -74,11 +77,20 @@ def signup():
     # on successful sign up, user redirected to homepage
     return redirect("/")
 
-@app.route("/profile", methods=["GET"])
-def get_profile_page(id):
+
+@app.route("/dashboard", methods=["GET"])
+def get_user_dashboard() -> str:
     connection = get_flask_database_connection(app)
-    # profile = repository
-    return render_template("user_details/profile.html")
+    user_repository = UserRepository(connection)
+    # Get user_id from session
+    # IF NO SESSION ID, return 403 error
+    # else, continue
+    user = user_repository.find(user_id)
+    # Get all listings by user ID (join request?)
+    if user:
+        return render_template("user_details/dashboard.html", user=user)
+    return render_template("404.html"), 404
+
 
 @app.route("/profile/edit", methods=["GET"])
 def show_edit_profile_page(id):

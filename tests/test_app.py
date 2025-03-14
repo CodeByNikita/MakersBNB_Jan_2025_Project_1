@@ -13,6 +13,7 @@ def test_get_index_with_listings(page, test_web_address, db_connection) -> None:
     We can render the index page and it has listings.
     """
     db_connection.seed("seeds/makersbnb.sql")
+
     page.goto(f"http://{test_web_address}/")
     expect(page.get_by_text("Cool Place1")).to_be_visible()
     expect(page.get_by_text("Cool Place2")).to_be_visible()
@@ -24,6 +25,33 @@ def test_view_single_listing(page, test_web_address, db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     page.goto(f"http://{test_web_address}/listing/1")
     expect(page.get_by_role("heading", name="Cool Place1")).to_be_visible()
+
+    # We assert that it has the text "This is the homepage."
+    expect(p_tag).to_have_text("No properties available")
+
+
+def test_get_user_dashboard(page, test_web_address, db_connection) -> None:
+    """
+    Test that we can view a user's dashboard.
+
+    When a user is logged in, they should be able to view their dashboard.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/dashboard")
+    expect(page.get_by_role("heading", name="Dashboard")).to_be_visible()
+
+
+def test_can_not_view_other_users_dashboard(
+    page, test_web_address, db_connection
+) -> None:
+    """
+    Test that we can NOT view a user's dashboard.
+
+    Users can NOT view other users dashboards.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/dashboard")
+    expect(page.get_by_role("heading", name="Error 403 - Forbidden")).to_be_visible()
 
 def test_view_a_different_single_listing(page, test_web_address, db_connection) -> None:
     """
@@ -145,3 +173,4 @@ def test_login_submit_invalid_password(page, test_web_address, db_connection) ->
     page.get_by_placeholder("password").fill("this_is_incorrect")
     page.get_by_role("button", name="login").click()
     expect(page).to_have_url(f"http://{test_web_address}/login")
+
