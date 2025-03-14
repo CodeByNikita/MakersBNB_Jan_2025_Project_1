@@ -38,6 +38,19 @@ class UserRepository:
             return user
         return None
 
+    def find_by_name(self, username) -> object | None:
+        """
+        Find a user for a given name for the purposes of updating or viewing profile details.
+
+        This method should return a user object
+        """
+        rows = self._connection.execute("SELECT * FROM users WHERE name = %s;", [username])
+        if rows:
+            row = rows[0]
+            user = User(row["id"], row["username"], row["email"], row["phone_number"], row["password"])
+            return user
+        return None
+
     def add(self, user) -> object:
         """Adds a single user to the database."""
 
@@ -63,7 +76,20 @@ class UserRepository:
         )
         
         return rows_updated > 0
-    
+
+    def check_user_exists(self, username: str, password: str) -> int | None:
+        """
+        Check that a user has input the correct username and password combination when logging in
+
+        Returns true if user exists and both inputs are correct
+        """
+        rows = self._connection.execute(
+            "SELECT id FROM users WHERE users.username = %s AND users.password = %s;",
+            [username, password],
+        )
+        if rows:
+            return rows[0]
+        return None
 
     def validate(self, user) -> bool:
         """
@@ -107,3 +133,16 @@ class UserRepository:
         if USERNAME_REGEX.fullmatch(username):
             return True
         return False
+
+    def check_user_exists(self, username, password) -> bool:
+        """
+        Check that a user has input the correct username and password combination when logging in
+
+        Returns true if user exists and both inputs are correct
+        """
+        rows = self._connection.execute("""SELECT id FROM users WHERE users.username = %s AND 
+                                        users.password = %s;""", [username, password])
+        if rows:
+            return True
+        else:
+            return False

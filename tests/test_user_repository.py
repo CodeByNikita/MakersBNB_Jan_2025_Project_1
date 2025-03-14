@@ -69,7 +69,7 @@ def test_valid_username_is_valid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', 'jacob@example.com', '07000000000', 'P4ssw0rd!' )
-    results = repository.validate_username(user_1)
+    results = repository._validate_username(user_1)
     assert results == True
 
 def test_invalid_username_is_invalid(db_connection) -> None:
@@ -80,7 +80,7 @@ def test_invalid_username_is_invalid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, '!!!!', 'jacob@example.com', '07000000000', '      ' )
-    results = repository.validate_username(user_1)
+    results = repository._validate_username(user_1)
     assert results == False
 
 def test_valid_email_is_valid(db_connection) -> None:
@@ -91,7 +91,7 @@ def test_valid_email_is_valid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', 'jacob@example.com', '07000000000', 'P4ssw0rd!' )
-    results = repository.validate_email(user_1)
+    results = repository._validate_email(user_1)
     assert results == True
 
 def test_invalid_email_is_invalid(db_connection) -> None:
@@ -102,7 +102,7 @@ def test_invalid_email_is_invalid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', '@example.com', '07000000000', 'P4ssw0rd!' )
-    results = repository.validate_email(user_1)
+    results = repository._validate_email(user_1)
     assert results == False
 
 def test_valid_phonenumber_is_valid(db_connection) -> None:
@@ -110,7 +110,7 @@ def test_valid_phonenumber_is_valid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', 'jacob@example.com', '07000000000', 'P4ssw0rd!' )
-    results = repository.validate_phone_number(user_1)
+    results = repository._validate_phone_number(user_1)
     assert results == True
 
 def test_invalid_phonenumber_is_invalid(db_connection) -> None:
@@ -121,7 +121,7 @@ def test_invalid_phonenumber_is_invalid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', 'jacob@example.com', '07000000', 'P4ssw0rd!' )
-    results = repository.validate_phone_number(user_1)
+    results = repository._validate_phone_number(user_1)
     assert results == False
 
 def test_valid_password_is_valid(db_connection) -> None:
@@ -132,7 +132,7 @@ def test_valid_password_is_valid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', 'jacob@example.com', '07000000000', 'P4ssw0rd!' )
-    results = repository.validate_password(user_1)
+    results = repository._validate_password(user_1)
     assert results == True
 
 def test_invalid_password_is_invalid(db_connection) -> None:
@@ -143,8 +143,33 @@ def test_invalid_password_is_invalid(db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     repository = UserRepository(db_connection)
     user_1 = User(None, 'jwilson', 'jacob@example.com', '07000000000', ' ' )
-    results = repository.validate_password(user_1)
+    results = repository._validate_password(user_1)
     assert results == False
+
+def test_check_user_exists_returns_true_for_existing_user(db_connection) -> None:
+    """Test that existing user can input username
+        and password to log in
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    repository = UserRepository(db_connection)
+    assert repository.check_user_exists('user_one', 'password111') == True
+
+def test_check_user_exists_returns_false_for_incorrect_password(db_connection) -> None:
+    """Test that non-existent user can't login with the correct username
+        but incorrect password
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    repository = UserRepository(db_connection)
+    assert repository.check_user_exists('user_one', 'password11') == False
+
+def test_check_user_exists_returns_false_for_incorrect_username(db_connection) -> None:
+    """Test that non-existent user can't login with an incorrect username
+        but correct password
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    repository = UserRepository(db_connection)
+    assert repository.check_user_exists('user', 'password111') == False
+
 
 # ADD LATER
 
@@ -169,7 +194,7 @@ def test_delete_user(db_connection) -> None:
 def test_delete_user_does_not_exist(db_connection) -> None:
     """Test deleting single user who does not exist.
 
-    The non-existant user should not be deleted.
+    The non-existent user should not be deleted.
     """
 
 def test_delete_other_user(db_connection) -> None:
