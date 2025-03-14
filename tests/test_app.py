@@ -1,14 +1,21 @@
 from playwright.sync_api import expect
 
-def test_get_index(page, test_web_address) -> None:
+def test_get_index_no_listings(page, test_web_address) -> None:
     """
-    We can render the index page
+    We can render the index page and it does not have listings.
     """
-
     page.goto(f"http://{test_web_address}/")
     p_tag = page.locator("p")
     expect(p_tag).to_have_text("No properties available")
 
+def test_get_index_with_listings(page, test_web_address, db_connection) -> None:
+    """
+    We can render the index page and it has listings.
+    """
+    db_connection.seed("seeds/makersbnb.sql")
+    page.goto(f"http://{test_web_address}/")
+    expect(page.get_by_text("Cool Place1")).to_be_visible()
+    expect(page.get_by_text("Cool Place2")).to_be_visible()
 
 def test_view_single_listing(page, test_web_address, db_connection) -> None:
     """

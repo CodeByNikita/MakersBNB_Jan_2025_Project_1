@@ -29,7 +29,6 @@ def page_not_found(error):
     """Return 404 page on 404 error."""
     return render_template("/errors/404.html"), 404
 
-
 # GET /index
 # Returns the homepage
 # Try it:
@@ -37,8 +36,9 @@ def page_not_found(error):
 @app.route("/", methods=["GET"])
 def get_index():
     connection = get_flask_database_connection(app)
-    # connect to repository class,
-    return render_template("index.html")
+    listing_repository = PropertyRepository(connection)
+    listings = listing_repository.get()
+    return render_template("index.html", listings=listings)
 
 @app.route("/login", methods=["GET"])
 def get_login_page():
@@ -72,7 +72,6 @@ def edit_profile_page(id):
     connection = get_flask_database_connection(app)
     return redirect("user_details/profile.html")
 
-
 @app.route("/listing/<int:listing_id>")
 def get_single_listing(listing_id: int) -> str:
     connection = get_flask_database_connection(app)
@@ -81,7 +80,6 @@ def get_single_listing(listing_id: int) -> str:
     if listing:
         return render_template("listings/single_listing.html", listing=listing)
     return render_template("/error/404.html"), 404
-
 
 @app.route("/mylistings", methods=["GET"])
 def show_my_listings():
@@ -98,7 +96,6 @@ def submit_new_listing():
     connection = get_flask_database_connection(app)
     return redirect("/mylistings")
 
-
 # user id followed by listing id
 @app.route("/mylistings/<int:property_id>", methods=["GET"])
 def show_one_of_my_listings(id):
@@ -109,7 +106,6 @@ def show_one_of_my_listings(id):
 def edit_one_of_my_listings(id):
     connection = get_flask_database_connection(app)
     return render_template("listings/edit_listing.html")
-
 
 # These lines start the server if you run this file directly
 # They also start the server configured to use the test database
