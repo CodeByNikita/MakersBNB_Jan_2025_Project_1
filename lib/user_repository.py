@@ -82,7 +82,6 @@ class UserRepository:
         )
         return rows[0]
 
-
     def update(self, user) -> bool:
         """Updates an existing user in the database."""
         # Validate user data before updating

@@ -1,6 +1,7 @@
 from playwright.sync_api import expect
 import pytest
 
+
 @pytest.skip(reason="Database is seeded by pytest")
 def test_get_index_no_listings(page, test_web_address) -> None:
     """
@@ -29,6 +30,7 @@ def test_view_single_listing(page, test_web_address, db_connection) -> None:
     db_connection.seed("seeds/makersbnb.sql")
     page.goto(f"http://{test_web_address}/listing/1")
     expect(page.get_by_role("heading", name="Cool Place1")).to_be_visible()
+
 
 def test_get_user_dashboard(page, test_web_address, db_connection) -> None:
     """

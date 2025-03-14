@@ -5,11 +5,10 @@ class Booking:
         self.end_date = end_date
         self.property_id = property_id
         self.user_id = user_id
-        self.status = 'pending'
+        self.status = "pending"
 
     def __repr__(self):
-        return f'Booking({self.id}, {self.start_date}, {self.end_date}, {self.property_id}, {self.user_id}, {self.status})'
-    
+        return f"Booking({self.id}, {self.start_date}, {self.end_date}, {self.property_id}, {self.user_id}, {self.status})"
+
     def __eq__(self, other):
         return self.__dict__ == other.__dict__
-    

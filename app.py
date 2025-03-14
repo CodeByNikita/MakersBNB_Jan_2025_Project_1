@@ -119,7 +119,9 @@ def get_single_listing(listing_id: int) -> str:
     if listing:
         user_repository = UserRepository(connection)
         user = user_repository.find(listing.user_id)
-        return render_template("listings/single_listing.html", listing=listing, user=user)
+        return render_template(
+            "listings/single_listing.html", listing=listing, user=user
+        )
     return render_template("errors/404.html"), 404
 
 
@@ -132,7 +134,7 @@ def get_new_listing():
 def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
     property_repository = PropertyRepository(connection)
-    user_id = session.get("user_id"),
+    user_id = (session.get("user_id"),)
     listing = Property(
         None,
         request.form["name"],
@@ -140,7 +142,7 @@ def submit_new_listing() -> str:
         request.form["description"],
         request.form["location"],
         request.form["image"],
-        user_id[0]['id'],
+        user_id[0]["id"],
     )
     listing_id = property_repository.add(listing)
     if listing_id:
