@@ -5,3 +5,6 @@ __pycache__
 screenshot.png
 *venv*
 .ruff_cache
+*.zip
+*.DS_Store
+*/*.DS_Store
