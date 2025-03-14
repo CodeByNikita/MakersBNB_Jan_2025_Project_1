@@ -99,7 +99,13 @@ def get_dashboard() -> str:
     if user_id:
         user = user_repository.find(user_id["id"])
         if user:
-            return render_template("user_details/dashboard.html", user=user)
+            property_repository = PropertyRepository(connection)
+            listings = property_repository.find_by_user(user_id["id"])
+            return render_template(
+                "user_details/dashboard.html",
+                user=user,
+                listings=listings,
+            )
         return render_template("404.html"), 404
     return render_template("/errors/403.html"), 403
 
