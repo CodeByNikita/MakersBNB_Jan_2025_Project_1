@@ -20,7 +20,13 @@ class UserRepository:
         if rows:
             users = []
             for row in rows:
-                user = User(row["id"], row["username"], row["email"], row["phone_number"], row["password"])
+                user = User(
+                    row["id"],
+                    row["username"],
+                    row["email"],
+                    row["phone_number"],
+                    row["password"],
+                )
                 users.append(user)
             return users
         return None
@@ -34,7 +40,13 @@ class UserRepository:
         rows = self._connection.execute("SELECT * FROM users WHERE id = %s;", [id])
         if rows:
             row = rows[0]
-            user = User(row["id"], row["username"], row["email"], row["phone_number"], row["password"])
+            user = User(
+                row["id"],
+                row["username"],
+                row["email"],
+                row["phone_number"],
+                row["password"],
+            )
             return user
         return None
 
@@ -44,44 +56,51 @@ class UserRepository:
 
         This method should return a user object
         """
-        rows = self._connection.execute("SELECT * FROM users WHERE name = %s;", [username])
+        rows = self._connection.execute(
+            "SELECT * FROM users WHERE name = %s;",
+            [username],
+        )
         if rows:
             row = rows[0]
-            user = User(row["id"], row["username"], row["email"], row["phone_number"], row["password"])
+            user = User(
+                row["id"],
+                row["username"],
+                row["email"],
+                row["phone_number"],
+                row["password"],
+            )
             return user
         return None
 
     def add(self, user) -> object:
         """Adds a single user to the database."""
-
         if not self.validate(user):
             return False
-        
+
         self._connection.execute(
-                "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s);", [user.username, user.email, user.phone_number, user.password])
+            "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s);",
+            [user.username, user.email, user.phone_number, user.password],
+        )
         return True
-    
 
     def update(self, user) -> bool:
         """Updates an existing user in the database."""
         # Validate user data before updating
         if not self.validate(user):
             return False
-            
+
         rows_updated = self._connection.execute(
             """UPDATE users 
             SET username = %s, email = %s, phone_number = %s, password = %s
-            WHERE id = %s;""", 
-            [user.username, user.email, user.phone_number, user.password, user.id]
+            WHERE id = %s;""",
+            [user.username, user.email, user.phone_number, user.password, user.id],
         )
-        
+
         return rows_updated > 0
 
     def check_user_exists(self, username: str, password: str) -> int | None:
         """
         Check that a user has input the correct username and password combination when logging in
-
-        Returns true if user exists and both inputs are correct
         """
         rows = self._connection.execute(
             "SELECT id FROM users WHERE users.username = %s AND users.password = %s;",
@@ -96,10 +115,12 @@ class UserRepository:
         Validates all user fields.
         Returns True if all validations pass, False otherwise.
         """
-        return (self._validate_username(user) and 
-                self._validate_email(user) and 
-                self._validate_phone_number(user) and 
-                self._validate_password(user))
+        return (
+            self._validate_username(user)
+            and self._validate_email(user)
+            and self._validate_phone_number(user)
+            and self._validate_password(user)
+        )
 
     def _validate_password(self, user) -> bool:
         password = user.password
@@ -112,7 +133,7 @@ class UserRepository:
     def _validate_email(self, user) -> bool:
         EMAIL_REGEX = re.compile(r"[^@]+@[^@]+\.[^@]+")
 
-        email= user.email
+        email = user.email
 
         if EMAIL_REGEX.fullmatch(email):
             return True
@@ -121,7 +142,7 @@ class UserRepository:
     def _validate_phone_number(self, user) -> bool:
         PHONE_NUMBER_REGEX = re.compile(r"\d{11}")
 
-        phone_number= user.phone_number
+        phone_number = user.phone_number
 
         if PHONE_NUMBER_REGEX.fullmatch(phone_number):
             return True
@@ -133,16 +154,3 @@ class UserRepository:
         if USERNAME_REGEX.fullmatch(username):
             return True
         return False
-
-    def check_user_exists(self, username, password) -> bool:
-        """
-        Check that a user has input the correct username and password combination when logging in
-
-        Returns true if user exists and both inputs are correct
-        """
-        rows = self._connection.execute("""SELECT id FROM users WHERE users.username = %s AND 
-                                        users.password = %s;""", [username, password])
-        if rows:
-            return True
-        else:
-            return False

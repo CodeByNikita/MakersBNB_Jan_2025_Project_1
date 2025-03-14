@@ -3,12 +3,9 @@ import os
 from flask import Flask, redirect, render_template, request, session, url_for
 
 from lib.database_connection import get_flask_database_connection
-
 from lib.property import Property
-
 from lib.property_repository import PropertyRepository
 from lib.user import User
-
 from lib.user_repository import UserRepository
 
 app = Flask(__name__)
@@ -59,6 +56,9 @@ def submit_signup():
 
 @app.route("/login", methods=["GET"])
 def get_login():
+    user_id = session.get("user_id")
+    if user_id:
+        return redirect(url_for("get_dashboard"))
     return render_template("user_details/login.html")
 
 
@@ -73,7 +73,6 @@ def submit_login():
         session["user_id"] = user_id
         return redirect(url_for("get_dashboard"))
     return render_template("user_details/login.html")
-
 
 
 @app.route("/signup", methods=["GET"])
@@ -95,7 +94,6 @@ def signup():
     if user_repository.add(user):
         return redirect("/dashboard")
     return render_template("user_details/signup.html")
-
 
 
 @app.route("/dashboard", methods=["GET"])
@@ -126,6 +124,7 @@ def get_single_listing(listing_id: int) -> str:
 def get_new_listing():
     return render_template("listings/add_listing.html")
 
+
 @app.route("/listing/add", methods=["POST"])
 def submit_new_listing() -> str:
     connection = get_flask_database_connection(app)
@@ -137,12 +136,13 @@ def submit_new_listing() -> str:
         request.form["description"],
         request.form["location"],
         request.form["image"],
-        user_id = session.get["user_id"]
+        user_id=session.get["user_id"],
     )
     listing_id = property_repository.add(listing)
     if listing_id:
         return redirect(f"/listing/{listing_id}")
     return render_template("listings/add_listing.html")
+
 
 # These lines start the server if you run this file directly
 # They also start the server configured to use the test database
