@@ -78,7 +78,6 @@ class UserRepository:
             not self.validate(user)
             or self.username_exists(user.username)
             or self.email_exists(user.email)
-            or self.phone_number_exists(user.phone_number)
         ):
             return False
         rows = self._connection.execute(

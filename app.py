@@ -31,8 +31,9 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 def login_required(func):
     @functools.wraps(func)
     def secure_function(*args, **kwargs):
-        if "user_id" not in session:
-            return redirect(url_for("get_login", next=request.url)), 403
+        user_id = session.get("user_id")
+        if not user_id:
+            return redirect(url_for("get_login", next=request.url)), 307
         return func(*args, **kwargs)
 
     return secure_function
@@ -85,7 +86,7 @@ def submit_signup():
 def get_login():
     user_id = session.get("user_id")
     if user_id:
-        return redirect(url_for("get_dashboard"))
+        return redirect(url_for("get_dashboard")), 301
     return render_template("user_details/login.html")
 
 
@@ -117,15 +118,16 @@ def get_dashboard() -> str:
     connection = get_flask_database_connection(app)
     user_repository = UserRepository(connection)
     user_id = session.get("user_id")
-    user = user_repository.find(user_id)
-    if user:
-        property_repository = PropertyRepository(connection)
-        listings = property_repository.find_by_user(user_id)
-        return render_template(
-            "user_details/dashboard.html",
-            user=user,
-            listings=listings,
-        )
+    if user_id:
+        user = user_repository.find(user_id)
+        if user:
+            property_repository = PropertyRepository(connection)
+            listings = property_repository.find_by_user(user_id)
+            return render_template(
+                "user_details/dashboard.html",
+                user=user,
+                listings=listings,
+            )
     return render_template("404.html"), 404
 
 
