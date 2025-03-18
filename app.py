@@ -15,7 +15,7 @@ from lib.user_repository import UserRepository
 app = Flask(__name__)
 app.secret_key = "ssshhhhhh"
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "webp", "avif", "png"}
-UPLOAD_FOLDER = "/static/uploads/"
+UPLOAD_FOLDER = "static/uploads/"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 """
@@ -173,8 +173,8 @@ def submit_new_listing() -> str:
         user_id[0],
     )
     listing_id = property_repository.add(listing)
-    if listing_id:
-        if filename:
+    if listing_id and filename:
+        if Path(app.config["UPLOAD_FOLDER"]).exists():
             file.save(Path(app.config["UPLOAD_FOLDER"], filename))
         return redirect(f"/listing/{listing_id}")
     return render_template("listings/add_listing.html")
