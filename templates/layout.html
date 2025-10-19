@@ -1,35 +1,57 @@
 <!DOCTYPE html>
 <html lang="en-gb">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MakersBnB</title>
+
+    <!-- Pico CSS framework -->
     <link rel="stylesheet" href="{{ url_for('static', filename='pico.classless.min.css') }}">
-    </head>
-    <body>
-        <header>
-            <nav>
-                <h1><a href="/">MakersBnB</a></h1>
-            {% if session %}
-            <ul>
-                <li><a role="button" href="/dashboard">Dashboard</a></li>
-                <li><a role="button" href="/listing/add">Add listing</a></li>
-                <li><a role="button" href="/logout">Logout</a></li>
-            </ul>
-            {% else %}
-            <ul>
-                <li><a role="button" href="/login">Login</a></li>
-                <li><a role="button" href="/signup">Sign Up</a></li>
-            </ul>
-            {% endif %}
-            </nav>
-        </header>
-        <main>
-            {% block content %}
-            {% endblock %}
-        </main>
-        <footer>
-            <small>&copy; 2025 MakersBnB</small>
-        </footer>
-    </body>
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+
+    <header class="topbar">
+      <nav class="navbar">
+        <div class="logo">
+          <a href="/">Makers<span>BnB</span></a>
+        </div>
+        <div class="nav-buttons">
+          {% if session.user_id %}
+            <a class="nav-link" href="/dashboard">Dashboard</a>
+            <a class="nav-link" href="/listing/add">Add listing</a>
+            <a class="nav-link" href="/logout">Logout</a>
+          {% else %}
+          <a class="nav-button-outline" href="/login">Login</a>
+          <a class="nav-button-filled" href="/signup">Sign Up</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-messages">
+            {% for category, message in messages %}
+              <div class="flash-message flash-{{ category }}">
+                {{ message }}
+                <button class="close-flash" onclick="this.parentElement.remove()">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}
+      {% endblock %}
+    </main>
+
+    <footer>
+      <small>&copy; 2025 MakersBnB</small>
+    </footer>
+
+  </body>
 </html>

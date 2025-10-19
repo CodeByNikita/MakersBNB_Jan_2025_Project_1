@@ -2,10 +2,12 @@ import functools
 import os
 from pathlib import Path
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, redirect, render_template, request, session, url_for, flash
 from werkzeug.utils import secure_filename
 
 from lib.availability_repository import AvailabilityRepository
+from lib.booking import Booking
+from lib.booking_repository import BookingRepository
 from lib.database_connection import get_flask_database_connection
 from lib.property import Property
 from lib.property_repository import PropertyRepository
@@ -13,7 +15,7 @@ from lib.user import User
 from lib.user_repository import UserRepository
 
 app = Flask(__name__)
-app.secret_key = "ssshhhhhh"
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-key-please-change-in-production')
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "webp", "avif", "png"}
 UPLOAD_FOLDER = "static/uploads/"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
@@ -55,7 +57,18 @@ def page_not_allowed(error):
 def get_index():
     connection = get_flask_database_connection(app)
     listing_repository = PropertyRepository(connection)
-    listings = listing_repository.get()
+    location_query = request.args.get("location", "").strip()
+
+    if location_query:
+        # Filter listings by location
+        all_listings = listing_repository.get()
+        listings = [
+            listing for listing in all_listings
+            if location_query.lower() in listing.location.lower()
+        ]
+    else:
+        listings = listing_repository.get()
+
     return render_template("index.html", listings=listings)
 
 
@@ -78,7 +91,9 @@ def submit_signup():
     new_user = user_repository.add(user)
     if new_user:
         session["user_id"] = new_user
+        flash("Account created successfully! Welcome to MakersBnB.", "success")
         return redirect(url_for("get_dashboard"))
+    flash("Failed to create account. Username or email may already exist.", "error")
     return render_template("user_details/signup.html")
 
 
@@ -100,15 +115,18 @@ def submit_login():
     user_id = user_repository.check_user_exists(username, password)
     if user_id:
         session["user_id"] = user_id
+        flash(f"Welcome back, {username}!", "success")
         if next_url:
             return redirect(next_url)
         return redirect(url_for("get_dashboard"))
+    flash("Invalid username or password. Please try again.", "error")
     return render_template("user_details/login.html")
 
 
 @app.route("/logout")
 def logout():
     session.clear()
+    flash("You have been logged out successfully.", "info")
     return redirect(url_for("get_index"))
 
 
@@ -118,6 +136,13 @@ def get_dashboard() -> str:
     connection = get_flask_database_connection(app)
     user_repository = UserRepository(connection)
     user_id = session.get("user_id")
+
+    # Handle old session format (dict instead of int)
+    if isinstance(user_id, dict):
+        session.clear()
+        flash("Your session has expired. Please log in again.", "info")
+        return redirect(url_for("get_login"))
+
     if user_id:
         user = user_repository.find(user_id)
         if user:
@@ -173,13 +198,45 @@ def submit_new_listing() -> str:
         request.form["location"],
         filename,
         user_id[0],
+        int(request.form.get("bedrooms", 1)),
+        int(request.form.get("bathrooms", 1)),
+        int(request.form.get("max_guests", 2)),
     )
     listing_id = property_repository.add(listing)
     if listing_id and filename:
         if Path(app.config["UPLOAD_FOLDER"]).exists():
             file.save(Path(app.config["UPLOAD_FOLDER"], filename))
+        flash("Listing created successfully!", "success")
         return redirect(f"/listing/{listing_id}")
+    flash("Failed to create listing. Please try again.", "error")
     return render_template("listings/add_listing.html")
+
+
+@app.route("/listing/<int:listing_id>/book", methods=["POST"])
+@login_required
+def create_booking(listing_id: int):
+    connection = get_flask_database_connection(app)
+    booking_repository = BookingRepository(connection)
+    user_id = session.get("user_id")
+
+    start_date = request.form["start_date"]
+    end_date = request.form["end_date"]
+
+    booking = Booking(
+        None,
+        start_date,
+        end_date,
+        listing_id,
+        user_id,
+    )
+
+    booking_id = booking_repository.add(booking)
+    if booking_id:
+        flash("Booking request submitted successfully! The host will review your request.", "success")
+        return redirect(url_for("get_dashboard"))
+
+    flash("Failed to create booking. Please try again.", "error")
+    return redirect(url_for("get_single_listing", listing_id=listing_id))
 
 
 def allowed_file(filename: str) -> bool:

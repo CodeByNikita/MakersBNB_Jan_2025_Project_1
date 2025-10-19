@@ -27,6 +27,9 @@ class PropertyRepository:
                 row["location"],
                 row["image_url"],
                 row["user_id"],
+                row.get("bedrooms", 1),
+                row.get("bathrooms", 1),
+                row.get("max_guests", 2),
             )
             properties.append(property)
         return properties
@@ -48,6 +51,9 @@ class PropertyRepository:
                 row["location"],
                 row["image_url"],
                 row["user_id"],
+                row.get("bedrooms", 1),
+                row.get("bathrooms", 1),
+                row.get("max_guests", 2),
             )
             return property
         return None
@@ -60,7 +66,7 @@ class PropertyRepository:
         This method should return a list of property objects.
         """
         rows = self._connection.execute(
-            "SELECT properties.id AS property_id, properties.name, properties.price_per_night, properties.description, properties.location, properties.image_url, properties.user_id FROM users JOIN properties ON properties.user_id = users.id WHERE users.id= %s;",
+            "SELECT properties.id AS property_id, properties.name, properties.price_per_night, properties.description, properties.location, properties.image_url, properties.user_id, properties.bedrooms, properties.bathrooms, properties.max_guests FROM users JOIN properties ON properties.user_id = users.id WHERE users.id= %s;",
             [user_id],
         )
         properties = []
@@ -73,6 +79,9 @@ class PropertyRepository:
                 row["location"],
                 row["image_url"],
                 row["user_id"],
+                row.get("bedrooms", 1),
+                row.get("bathrooms", 1),
+                row.get("max_guests", 2),
             )
             properties.append(property)
         return properties
@@ -80,7 +89,7 @@ class PropertyRepository:
     def add(self, property: object) -> object:
         """Adds a single property to the database."""
         rows = self._connection.execute(
-            "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;",
+            "INSERT INTO properties (name, price_per_night, description, location, image_url, user_id, bedrooms, bathrooms, max_guests) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id;",
             [
                 property.name,
                 property.price_per_night,
@@ -88,6 +97,9 @@ class PropertyRepository:
                 property.location,
                 property.image_url,
                 property.user_id,
+                property.bedrooms,
+                property.bathrooms,
+                property.max_guests,
             ],
         )
         row = rows[0]

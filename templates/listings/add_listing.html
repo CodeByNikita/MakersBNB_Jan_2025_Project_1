@@ -10,6 +10,12 @@
     <textarea placeholder="Description" name="description" rows="5" /></textarea>
     <label for="price">Price per night</label>
     <input type="number" placeholder="100.00" name="price" min="0" step="any" required>
+    <label for="bedrooms">Bedrooms</label>
+    <input type="number" placeholder="1" name="bedrooms" min="1" value="1" required>
+    <label for="bathrooms">Bathrooms</label>
+    <input type="number" placeholder="1" name="bathrooms" min="1" value="1" required>
+    <label for="max_guests">Maximum guests</label>
+    <input type="number" placeholder="2" name="max_guests" min="1" value="2" required>
     <label for="image">Image</label>
     <input type="file" name="image" accept="image/jpg, image/jpeg, image/webm, image/avif" />
     <button type="submit">Add property</button>

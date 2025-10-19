@@ -1,5 +1,7 @@
 # MakersBnB Python Project Seed
 
+**GitHub Repository**: [https://github.com/CodeByNikita/MakersBNB_Jan_2025_Project_1](https://github.com/CodeByNikita/MakersBNB_Jan_2025_Project_1)
+
 ## Charter:
 
 We are team *Ctrl+Alt+Elite*

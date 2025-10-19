@@ -9,6 +9,9 @@
     <ul>
         <li>£{{ listing.price_per_night }} per night</li>
         <li>{{ listing.location }}</li>
+        <li>{{ listing.bedrooms }} bedroom(s)</li>
+        <li>{{ listing.bathrooms }} bathroom(s)</li>
+        <li>Up to {{ listing.max_guests }} guest(s)</li>
     </ul>
     {% if availabilities %}
         <h2>Available</h2>
@@ -18,6 +21,18 @@
         {% endfor %}
         </ul>
     {% endif %}
+
+    {% if session.user_id and session.user_id != listing.user_id %}
+    <h2>Book this property</h2>
+    <form method="post" action="{{ url_for('create_booking', listing_id=listing.id) }}">
+        <label for="start_date">Check-in date</label>
+        <input type="date" name="start_date" required>
+        <label for="end_date">Check-out date</label>
+        <input type="date" name="end_date" required>
+        <button type="submit">Request booking</button>
+    </form>
+    {% endif %}
+
     <h2>contact</h2>
     <p><a role="button" href="mailto:{{ user.email }}">{{ user.email }}</a></p>
     <p><a role="button" href="tel:{{ user.phone_number }}">{{ user.phone_number }}</a></p>

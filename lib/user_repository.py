@@ -84,7 +84,7 @@ class UserRepository:
             "INSERT INTO users (username, email, phone_number, password) VALUES (%s, %s, %s, %s) RETURNING id;",
             [user.username, user.email, user.phone_number, user.password],
         )
-        return rows[0]
+        return rows[0]["id"]
 
     def update(self, user) -> bool:
         """Updates an existing user in the database."""

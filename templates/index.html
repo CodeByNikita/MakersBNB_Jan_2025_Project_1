@@ -1,17 +1,40 @@
 {% extends 'layout.html' %}
 {% block content %}
-    {% if listings | length > 0 %}
-        {% for listing in listings %}
-            <article>
-                <p><img src="static/uploads/{{ listing.image_url }}" alt="" /></p>
-                <h1>{{ listing.name }}</h1>
-                <p>{{ listing.location }}</p>
-                <a href="{{ url_for('get_single_listing', listing_id=listing.id) }}">Book now</a>
-            </article>
-        {% endfor %}
+
+<section class="hero">
+  <h1>Welcome to MakersBnB</h1>
+  <p>Discover your perfect getaway from our trusted hosts.</p>
+
+  <form method="get" action="/" class="search-form">
+    <input type="text" name="location" placeholder="Search by location..." value="{{ request.args.get('location', '') }}">
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+{% if listings | length > 0 %}
+<div class="listing-grid">
+  {% for listing in listings %}
+  <article class="listing-card">
+    {% if listing.image_url %}
+    <img src="static/uploads/{{ listing.image_url }}" alt="{{ listing.name }}" />
     {% else %}
-    <section>
-        <p>No listings available</p>
-    </section>
+    <div class="placeholder-image">No image available</div>
     {% endif %}
+    <div class="listing-content">
+      <h2>{{ listing.name }}</h2>
+      <p class="location">{{ listing.location }}</p>
+      <p class="property-details">{{ listing.bedrooms }} bed · {{ listing.bathrooms }} bath · {{ listing.max_guests }} guests</p>
+      <p class="price">£{{ listing.price_per_night }} <span class="per-night">per night</span></p>
+      <a class="book-button" href="{{ url_for('get_single_listing', listing_id=listing.id) }}">Book now</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="empty-message">
+  <p>No listings available at the moment.</p>
+</section>
+{% endif %}
+
 {% endblock %}
+
